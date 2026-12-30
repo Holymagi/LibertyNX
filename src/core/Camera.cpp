@@ -32,6 +32,7 @@
 #include "GenericGameStorage.h"
 #include "MemoryCard.h"
 #include "Camera.h"
+#include "FreeCam.h"
 
 enum
 {
@@ -695,6 +696,11 @@ CCamera::Process(void)
 				RwCameraSetNearClipPlane(Scene.camera, 0.05f);
 			}
 		}
+
+#ifdef DEV_MENU
+	if(CFreeCam::IsOn())
+		CFreeCam::Process(CamSource, CamFront, CamUp, FOV);
+#endif
 
 	GetMatrix().GetRight() = CrossProduct(CamUp, CamFront);	// actually Left
 	GetMatrix().GetForward() = CamFront;

@@ -74,6 +74,7 @@
 #include "screendroplets.h"
 #include "MemoryHeap.h"
 #include "FrameStats.h"
+#include "DevMenu.h"
 #ifdef USE_OUR_VERSIONING
 #include "GitSHA1.h"
 #endif
@@ -1555,6 +1556,9 @@ Render2dStuffAfterFade(void)
 #ifdef FRAME_STATS
 	CFrameStats::DrawOverlay();
 #endif
+#ifdef DEV_MENU
+	CDevMenu::Draw();
+#endif
 	POP_RENDERGROUP();
 }
 
@@ -1823,6 +1827,9 @@ Idle(void *arg)
 	// frame here instead of in logical frames
 	if(FrontEndMenuManager.m_bMenuActive){
 		CPad::UpdatePads();
+#ifdef DEV_MENU
+		CDevMenu::Process();
+#endif
 		FrontEndMenuManager.Process();
 	}
 
@@ -2018,6 +2025,9 @@ FrontendIdle(void)
 		CTimer::SetTimeStepForRender();
 	}
 	CPad::UpdatePads();
+#ifdef DEV_MENU
+	CDevMenu::Process();
+#endif
 	FrontEndMenuManager.Process();
 
 	if(RsGlobal.quit)

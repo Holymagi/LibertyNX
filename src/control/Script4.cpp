@@ -39,6 +39,7 @@
 #include "World.h"
 #include "Zones.h"
 #include "Wanted.h"
+#include "DevMenu.h"
 
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
@@ -1942,6 +1943,11 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		return 0;
 	}
 	case COMMAND_ACTIVATE_SAVE_MENU:
+#ifdef DEV_MENU
+		// the script goes on as if the player had cancelled
+		if (!CSaveGuard::CanSave())
+			return 0;
+#endif
 		FrontEndMenuManager.m_bSaveMenuActive = true;
 		return 0;
 	case COMMAND_HAS_SAVE_GAME_FINISHED:

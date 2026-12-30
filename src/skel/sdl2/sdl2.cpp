@@ -34,6 +34,7 @@
 #include "AnimViewer.h"
 #include "MemoryMgr.h"
 #include "FrameStats.h"
+#include "DevMenu.h"
 
 long _dwOperatingSystemVersion;
 size_t _dwMemAvailPhys;
@@ -623,6 +624,16 @@ StandardPadFromSDL(SDL_GameController *controller)
 #undef AXIS
 }
 
+#ifdef DEV_MENU
+// the number of a button on the joystick below the controller, or -1
+static int
+JoystickButton(SDL_GameController *controller, SDL_GameControllerButton button)
+{
+	SDL_GameControllerButtonBind bind = SDL_GameControllerGetBindForButton(controller, button);
+	return bind.bindType == SDL_CONTROLLER_BINDTYPE_BUTTON ? bind.value.button : -1;
+}
+#endif
+
 void CapturePad(RwInt32 padID)
 {
 	SDL_GameController *controller = Controllers[padID];
@@ -633,6 +644,12 @@ void CapturePad(RwInt32 padID)
 	int numButtons = Min(SDL_JoystickNumButtons(joystick), MAX_BUTTONS);
 	for (int i = 0; i < numButtons; i++)
 		ControllerButtons[padID][i] = SDL_JoystickGetButton(joystick, i);
+	CStandardPadState pad = StandardPadFromSDL(controller);
+#ifdef DEV_MENU
+	if (padID == 0)
+		CDevMenu::FilterPad(pad, ControllerButtons[padID], numButtons, JoystickButton(controller, SDL_CONTROLLER_BUTTON_LEFTSTICK),
+			JoystickButton(controller, SDL_CONTROLLER_BUTTON_RIGHTSTICK));
+#endif
 
 	if (!ControlsManager.m_bFirstCapture)
 		ControlsManager.m_OldState = ControlsManager.m_NewState;
@@ -647,7 +664,7 @@ void CapturePad(RwInt32 padID)
 		ControlsManager.m_bFirstCapture = false;
 	}
 
-	CPad::GetPad(CPad::m_bMapPadOneToPadTwo ? 1 : padID)->AffectFromStandardPad(StandardPadFromSDL(controller));
+	CPad::GetPad(CPad::m_bMapPadOneToPadTwo ? 1 : padID)->AffectFromStandardPad(pad);
 }
 
 // The motors keep going until they are told to stop. So the shake only lives while the game itself

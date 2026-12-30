@@ -252,7 +252,9 @@ enum Config {
 	// not in master builds
 	#define VALIDATE_SAVE_SIZE
 
+#ifndef __SWITCH__ // it needs a keyboard, DEV_MENU takes its place
 	#define DEBUGMENU
+#endif
 #endif
 
 #ifdef FINAL
@@ -271,6 +273,7 @@ enum Config {
 #ifdef __SWITCH__
 #define ATOMIC_SAVES // check a save before it replaces the old one, and keep that one as .libertynx.bak
 #define FRAME_STATS // measure frames and loads for the overlay and the log, see src/devmenu/FrameStats.h
+#define DEV_MENU // the developer menu on L3 + R3, see src/devmenu/DevMenu.h. Needs FRAME_STATS
 #endif
 #define LOAD_INI_SETTINGS // as the name suggests. fundamental for CUSTOM_FRONTEND_OPTIONS
 
@@ -290,7 +293,7 @@ enum Config {
 #endif
 
 // Just debug menu entries
-#ifdef DEBUGMENU
+#if defined DEBUGMENU || defined DEV_MENU
 #define MISSION_SWITCHER // from debug menu
 #endif
 

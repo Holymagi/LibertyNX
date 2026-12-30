@@ -12,6 +12,7 @@
 #include "PCSave.h"
 #include "AtomicFile.h"
 #include "Text.h"
+#include "DevMenu.h"
 
 const char* _psGetUserFilesFolder();
 
@@ -79,6 +80,12 @@ C_PcSave::SaveSlot(int32 slot)
 {
 	MakeValidSaveName(slot);
 	nErrorCode = SAVESTATUS_SUCCESSFUL;
+#ifdef DEV_MENU
+	if (!CSaveGuard::CanSave()) {
+		nErrorCode = SAVESTATUS_ERR_SAVE_CREATE;
+		return false;
+	}
+#endif
 	_psGetUserFilesFolder();
 
 	char tempName[MAX_PATH];
