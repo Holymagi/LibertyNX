@@ -47,8 +47,6 @@
 #define KEY_HEIGHT 18.0f
 #define KEY_PADDING 5.0f
 
-#define STATUS_INTERVAL_MS 1000.0
-
 static const CRGBA PANEL_COLOUR(8, 13, 22, 222);
 static const CRGBA LEFT_COLOUR(14, 23, 34, 150);
 static const CRGBA RIGHT_COLOUR(4, 8, 14, 150);
@@ -118,13 +116,8 @@ OrDashes(int value, const char *unit)
 static void
 DrawTelemetry(void)
 {
-	static NxStatus status;
-	static double lastTime;
-	double now = NxPlatform_GetTime();
-	if (lastTime == 0.0 || now - lastTime > STATUS_INTERVAL_MS) {
-		NxPlatform_GetStatus(&status);
-		lastTime = now;
-	}
+	NxStatus status;
+	NxPlatform_GetStatus(&status);
 
 	char line[160];
 	snprintf(line, sizeof(line), "FPS %.0f (%.1f MS)   CPU %s   GPU %s   TEMP %s   BAT %s   %s", CFrameStats::GetFps(),

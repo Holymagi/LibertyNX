@@ -34,11 +34,14 @@ typedef struct {
 	int temperature;	// of the main chip, in degrees Celsius
 	int batteryPercent;
 	bool isDocked;
-	size_t usedMemory;	// of what malloc has
+	size_t usedMemory;	// what malloc took from the heap, with the free pieces in between
 	size_t totalMemory;
 } NxStatus;
 
-// Asks several system services, so not something to do in every frame
+// Starts the thread that asks the system for the clocks, the temperature and the battery once a second.
+// It stops by itself at exit
+void NxPlatform_StartStatus(void);
+// Never waits: gives the last answers
 void NxPlatform_GetStatus(NxStatus *status);
 
 // Asks the system to wait when the player closes the game, so a save is never cut off

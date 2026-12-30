@@ -838,6 +838,7 @@ main(int argc, char *argv[])
 		NxPlatform_UnlockExit();
 		return 0;
 	}
+	NxPlatform_StartStatus();
 
 #ifdef USE_CUSTOM_ALLOCATOR
 	InitMemoryMgr();

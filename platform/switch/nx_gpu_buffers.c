@@ -32,7 +32,7 @@ typedef struct {
 static NxBufferStats stats;
 static BufferSize pool[NUM_SIZES];
 static size_t poolSize;
-static bool usePool;
+static bool usePool = true;
 static bool isUploading;
 
 int __real_nouveau_bo_new(struct nouveau_device *device, uint32_t flags, uint32_t align, uint64_t size,

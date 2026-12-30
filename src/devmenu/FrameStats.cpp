@@ -57,7 +57,7 @@ static double frameStart;
 static int32 swapsInFrame;
 static bool isFrameSkipped;
 static bool wasPlaying;
-static bool isBufferPoolOn;
+static bool isBufferPoolOn = true;	// as nx_gpu_buffers.c starts
 static CLoadCosts costsAtFrameStart;
 
 static CLoadCosts costs;

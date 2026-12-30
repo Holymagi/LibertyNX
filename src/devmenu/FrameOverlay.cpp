@@ -12,7 +12,6 @@
 #define PADDING 6.0f
 #define LINE_HEIGHT 18.0f
 #define TEXT_HEIGHT 16.0f
-#define STATUS_INTERVAL_MS 1000.0
 #define MAX_LINES 8
 #define MAX_LINE_LENGTH 128
 
@@ -51,13 +50,8 @@ CFrameStats::DrawOverlay(void)
 	snprintf(lines[numLines++], MAX_LINE_LENGTH, "FPS %.0f  %.1f MS  1%% LOW %.0f", GetFps(), GetFrameMs(), GetLowFps());
 
 	if (ms_overlay == FRAMEOVERLAY_DETAILS) {
-		static NxStatus status;
-		static double lastTime;
-		double now = NxPlatform_GetTime();
-		if (lastTime == 0.0 || now - lastTime > STATUS_INTERVAL_MS) {
-			NxPlatform_GetStatus(&status);
-			lastTime = now;
-		}
+		NxStatus status;
+		NxPlatform_GetStatus(&status);
 		snprintf(lines[numLines++], MAX_LINE_LENGTH, "GAME %.1f  STREAM %.1f  CARD %.1f  AUDIO %.1f", GetPartMs(FRAMEPART_GAME),
 			GetPartMs(FRAMEPART_STREAMING), GetPartMs(FRAMEPART_CARD), GetPartMs(FRAMEPART_AUDIO));
 		snprintf(lines[numLines++], MAX_LINE_LENGTH, "RENDER %.1f  SWAP %.1f  WAIT %.1f  HITCHES %u", GetPartMs(FRAMEPART_RENDER),
