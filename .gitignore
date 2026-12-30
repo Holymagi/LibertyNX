@@ -361,3 +361,60 @@ codewarrior/Release/
 codewarrior/Debug/
 
 src/extras/GitSHA1.cpp
+
+## LibertyNX
+
+# Switch build output
+/build*/
+*.nro
+*.elf
+*.nacp
+*.symbols.txt
+
+# Saves and user data
+userfiles/
+GTA3sf*.b
+*.libertynx.bak
+
+# GTA III game data (BYOA: never commit it)
+/anim/
+/audio/
+/data/
+/models/
+/movies/
+/text/
+/txd/
+*.[Gg][Xx][Tt]
+*.[Tt][Xx][Dd]
+*.[Dd][Ff][Ff]
+*.[Cc][Oo][Ll]
+*.[Ii][Ff][Pp]
+*.[Ii][Mm][Gg]
+*.[Ii][Dd][Ee]
+*.[Ii][Pp][Ll]
+*.[Zz][Oo][Nn]
+*.[Ss][Cc][Mm]
+*.[Ss][Cc][Cc]
+*.[Rr][Ee][Pp]
+*.[Dd][Aa][Tt]
+*.[Cc][Ff][Gg]
+*.[Rr][Aa][Ww]
+*.[Ss][Dd][Tt]
+*.[Ww][Aa][Vv]
+*.[Mm][Pp]3
+*.[Mm][Pp][Gg]
+/gamefiles/*
+!/gamefiles/gamecontrollerdb.txt
+/utils/gxt/*.txt
+/src/skel/win/gta3.ico
+
+# Android and proprietary binaries
+*.so
+*.apk
+*.obb
+mss32.*
+
+# Local context notes
+/01_LibertyNX_Project_Context.md
+/02_Gemini_BackupChat_LibertyNX.md
+/03_Claude_LibertyNX_Context_and_Kickoff.md
