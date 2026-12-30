@@ -16,6 +16,7 @@
 #include "platform.h"
 #include "crossplatform.h"
 #include "nx_platform.h"
+#include "nx_gpu_buffers.h"
 #include "nx_log.h"
 #include "AssetCheck.h"
 
@@ -418,6 +419,13 @@ InitialiseRenderWare(void)
 }
 
 static void
+TerminateRenderWare(void)
+{
+	NxGpuBuffers_EmptyPool();
+	RsEventHandler(rsRWTERMINATE, nil);
+}
+
+static void
 ResizeCamera(void)
 {
 	RwRect r;
@@ -463,7 +471,7 @@ void psPostRWinit(void)
 // there is only the one mode that psSelectDevice picks, but MSAA needs a new window
 RwBool _psSetVideoMode(RwInt32, RwInt32)
 {
-	RsEventHandler(rsRWTERMINATE, nil);
+	TerminateRenderWare();
 
 	if (!InitialiseRenderWare())
 		return FALSE;
@@ -958,7 +966,7 @@ main(int argc, char *argv[])
 	/*
 	 * Tidy up the 3D (RenderWare) components of the application...
 	 */
-	RsEventHandler(rsRWTERMINATE, nil);
+	TerminateRenderWare();
 
 	/*
 	 * Free the platform dependent data...

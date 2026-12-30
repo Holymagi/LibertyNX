@@ -43,6 +43,7 @@ struct CLoadCosts
 	double meshMs;	// glBufferData
 	uint32 buffersCreated;	// buffer objects of the driver, part of the times above
 	uint32 buffersFreed;
+	uint32 buffersReused;	// uploads that needed no new one, thanks to the pool
 	double bufferCreateMs;
 	double bufferFreeMs;
 
@@ -73,6 +74,10 @@ public:
 
 	static void Restart(void);
 	static void LogSession(void);
+
+	// The pool of upload buffers, see nx_gpu_buffers.h. The numbers start again when it changes, to compare the two
+	static bool IsBufferPoolOn(void);
+	static void SetBufferPool(bool isOn);
 
 	static double GetFps(void);
 	static double GetFrameMs(void);

@@ -571,6 +571,9 @@ bool LoadINISettings()
 	ReadIniIfExists("LibertyNX", "FrameOverlay", &CFrameStats::ms_overlay);
 	CFrameStats::ms_overlay = Clamp(CFrameStats::ms_overlay, FRAMEOVERLAY_OFF, NUM_FRAMEOVERLAYS - 1);
 	ReadIniIfExists("LibertyNX", "LoadProfiler", &CFrameStats::ms_bLoadProfiler);
+	bool useBufferPool = CFrameStats::IsBufferPoolOn();
+	ReadIniIfExists("LibertyNX", "BufferPool", &useBufferPool);
+	CFrameStats::SetBufferPool(useBufferPool);
 #endif
 
 #ifdef CUSTOM_FRONTEND_OPTIONS
@@ -682,6 +685,7 @@ void SaveINISettings()
 #ifdef FRAME_STATS
 	StoreIni("LibertyNX", "FrameOverlay", CFrameStats::ms_overlay);
 	StoreIni("LibertyNX", "LoadProfiler", CFrameStats::ms_bLoadProfiler);
+	StoreIni("LibertyNX", "BufferPool", CFrameStats::IsBufferPoolOn());
 #endif
 #ifdef CUSTOM_FRONTEND_OPTIONS
 	for (int i = 0; i < MENUPAGES; i++) {

@@ -160,6 +160,7 @@ if(NINTENDO_SWITCH)
     target_link_options(${EXECUTABLE} PRIVATE
         -Wl,--wrap=nouveau_bo_new
         -Wl,--wrap=nouveau_bo_ref
+        -Wl,--wrap=nvc0_miptree_transfer_map
     )
 endif()
 

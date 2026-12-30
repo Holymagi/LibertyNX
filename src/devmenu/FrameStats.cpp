@@ -57,6 +57,7 @@ static double frameStart;
 static int32 swapsInFrame;
 static bool isFrameSkipped;
 static bool wasPlaying;
+static bool isBufferPoolOn;
 static CLoadCosts costsAtFrameStart;
 
 static CLoadCosts costs;
@@ -97,6 +98,7 @@ CLoadCosts::Since(const CLoadCosts &start) const
 	difference.meshMs = meshMs - start.meshMs;
 	difference.buffersCreated = buffersCreated - start.buffersCreated;
 	difference.buffersFreed = buffersFreed - start.buffersFreed;
+	difference.buffersReused = buffersReused - start.buffersReused;
 	difference.bufferCreateMs = bufferCreateMs - start.bufferCreateMs;
 	difference.bufferFreeMs = bufferFreeMs - start.bufferFreeMs;
 	return difference;
@@ -108,6 +110,7 @@ GetCosts(void)
 	const NxBufferStats *buffers = NxGpuBuffers_GetStats();
 	costs.buffersCreated = buffers->created;
 	costs.buffersFreed = buffers->freed;
+	costs.buffersReused = buffers->reused;
 	costs.bufferCreateMs = buffers->createMs;
 	costs.bufferFreeMs = buffers->freeMs;
 	return costs;
@@ -228,9 +231,9 @@ CFrameStats::EndLoad(const char *type, const char *name, bool isTxd)
 	double cpuMs = ms - load.GetGLMs();
 	if (isTxd)
 		debug("%s %s took %.1f ms: cpu %.1f, create %.1f, upload %.1f, mipmap %.1f; %u textures, %u KB; "
-			"buffers %u new %.1f ms, %u freed %.1f ms\n", type, name, ms, cpuMs, load.textureCreateMs,
+			"buffers %u new %.1f ms, %u freed %.1f ms, %u reused\n", type, name, ms, cpuMs, load.textureCreateMs,
 			load.textureUploadMs, load.mipmapMs, load.textures, load.textureBytes / 1024,
-			load.buffersCreated, load.bufferCreateMs, load.buffersFreed, load.bufferFreeMs);
+			load.buffersCreated, load.bufferCreateMs, load.buffersFreed, load.bufferFreeMs, load.buffersReused);
 	else
 		debug("%s %s took %.1f ms: cpu %.1f, gl %.1f; buffers %u new %.1f ms, %u freed %.1f ms\n", type, name, ms, cpuMs,
 			load.GetGLMs(), load.buffersCreated, load.bufferCreateMs, load.buffersFreed, load.bufferFreeMs);
@@ -312,9 +315,10 @@ CFrameTotals::Log(const char *name) const
 		ms / 1000.0, frames * 1000.0 / ms, GetLowFps(), worstMs, hitches, HITCH_MS);
 	debug("[stats]   ms per frame: %s\n", parts);
 	debug("[stats]   loads: %u txd parts %.0f ms, %u models %.0f ms, %u textures %u KB; textures created %.0f ms, uploaded %.0f ms; "
-		"buffers %u new %.0f ms, %u freed %.0f ms\n", loads.txds, loads.txdMs, loads.models, loads.modelMs, loads.textures,
+		"buffers %u new %.0f ms, %u freed %.0f ms, %u reused\n", loads.txds, loads.txdMs, loads.models, loads.modelMs, loads.textures,
 		loads.textureBytes / 1024, loads.textureCreateMs, loads.textureUploadMs, loads.buffersCreated, loads.bufferCreateMs,
-		loads.buffersFreed, loads.bufferFreeMs);
+		loads.buffersFreed, loads.bufferFreeMs, loads.buffersReused);
+	debug("[stats]   buffer pool %s, %zu KB\n", isBufferPoolOn ? "on" : "off", NxGpuBuffers_GetPoolSize() >> 10);
 	debug("[stats]   %s, %dx%d, cpu %d MHz, gpu %d MHz, %d C, battery %d%%, memory %zu of %zu MB (-1 is unknown)\n",
 		status.isDocked ? "docked" : "handheld", RsGlobal.width, RsGlobal.height, status.cpuMHz, status.gpuMHz,
 		status.temperature, status.batteryPercent, status.usedMemory >> 20, status.totalMemory >> 20);
@@ -331,6 +335,23 @@ void
 CFrameStats::LogSession(void)
 {
 	session.Log("whole session");
+}
+
+bool
+CFrameStats::IsBufferPoolOn(void)
+{
+	return isBufferPoolOn;
+}
+
+void
+CFrameStats::SetBufferPool(bool isOn)
+{
+	if (isOn == isBufferPoolOn)
+		return;
+	session.Log(isBufferPoolOn ? "until the buffer pool was turned off" : "until the buffer pool was turned on");
+	NxGpuBuffers_UsePool(isOn);
+	isBufferPoolOn = isOn;
+	Restart();
 }
 
 /*
@@ -411,10 +432,10 @@ LogHitch(double ms, const CLoadCosts &loads)
 		CClock::GetHours(), CClock::GetMinutes());
 	if (loads.txds != 0 || loads.models != 0)
 		debug("[hitch]   loads: %u txd parts %.1f ms, %u models %.1f ms, %u textures %u KB; textures created %.1f ms, "
-			"uploaded %.1f ms; buffers %u new %.1f ms, %u freed %.1f ms; longest %s %.1f ms\n", loads.txds, loads.txdMs,
+			"uploaded %.1f ms; buffers %u new %.1f ms, %u freed %.1f ms, %u reused; longest %s %.1f ms\n", loads.txds, loads.txdMs,
 			loads.models, loads.modelMs, loads.textures, loads.textureBytes / 1024, loads.textureCreateMs,
 			loads.textureUploadMs, loads.buffersCreated, loads.bufferCreateMs, loads.buffersFreed, loads.bufferFreeMs,
-			worstLoadName, worstLoadMs);
+			loads.buffersReused, worstLoadName, worstLoadMs);
 }
 
 void
