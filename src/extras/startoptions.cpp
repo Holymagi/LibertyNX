@@ -160,7 +160,7 @@ TypeCheats(void)
 	cheats[0] = '\0';
 }
 
-static void
+void
 PutPlayerInCar(CVehicle *vehicle)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -560,7 +560,8 @@ SpawnCarOnNearestRoad(int32 modelId)
 
 	vehicle->bHasBeenOwnedByPlayer = true;
 	vehicle->SetStatus(STATUS_ABANDONED);
-	vehicle->m_nDoorLock = CARLOCK_UNLOCKED;
+	// The RC car has no doors, and the game crashes when somebody tries to open one
+	vehicle->m_nDoorLock = modelId == MI_RCBANDIT ? CARLOCK_LOCKED : CARLOCK_UNLOCKED;
 	CWorld::Add(vehicle);
 	return vehicle;
 }

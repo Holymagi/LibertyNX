@@ -7,6 +7,7 @@
 #include "Frontend.h"
 #include "Messages.h"
 #include "Text.h"
+#include "FallbackText.h"
 
 wchar WideErrorString[25];
 
@@ -248,6 +249,9 @@ CKeyArray::Search(const char *key)
 	if(found)
 		return found->value;
 #endif
+	const wchar *fallback = GetFallbackText(key);
+	if(fallback)
+		return (wchar*)fallback;
 	sprintf(errstr, "%s missing", key);
 	for(i = 0; i < 25; i++)
 		WideErrorString[i] = errstr[i];

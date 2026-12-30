@@ -59,7 +59,11 @@ int _caserename(const char *old_filename, const char *new_filename);
 #ifdef RW_GL3
 typedef struct
 {
+#ifdef LIBRW_SDL2
+    SDL_Window* window;
+#else
     GLFWwindow* window;
+#endif
     RwBool		fullScreen;
     RwV2d		lastMousePos;
     double      mouseWheel; // glfw doesn't cache it
@@ -72,7 +76,11 @@ psGlobalType;
 #define PSGLOBAL(var) (((psGlobalType *)(RsGlobal.ps))->var)
 
 void CapturePad(RwInt32 padID);
+#ifdef LIBRW_SDL2
+int GetPadButtonCount(RwInt32 padID);	// 0 when there is no such pad
+#else
 void joysChangeCB(int jid, int event);
+#endif
 #endif
 
 #ifdef DETECT_JOYSTICK_MENU
@@ -158,7 +166,7 @@ void FileTimeToSystemTime(time_t*, SYSTEMTIME*);
 void GetDateFormat(int, int, SYSTEMTIME*, int, char*, int);
 #endif
 
-#ifdef __SWITCH__
+#if defined __SWITCH__ && !defined LIBRW_SDL2
 
 // tweak glfw values for switch to match expected pc bindings
 #ifdef GLFW_GAMEPAD_BUTTON_A

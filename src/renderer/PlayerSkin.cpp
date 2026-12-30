@@ -30,9 +30,12 @@ FindPlayerDff(uint32 &offset, uint32 &size)
 	file = CFileMgr::OpenFile("models\\gta3.dir", "rb");
 
 	do {
-		if (!CFileMgr::Read(file, (char*)&info, sizeof(CDirectory::DirectoryInfo)))
+		if (!CFileMgr::Read(file, (char*)&info, sizeof(CDirectory::DirectoryInfo))) {
+			CFileMgr::CloseFile(file);
 			return;
+		}
 	} while (strcasecmp("player.dff", info.name) != 0);
+	CFileMgr::CloseFile(file);
 
 	offset = info.offset;
 	size = info.size;

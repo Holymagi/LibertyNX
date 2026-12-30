@@ -962,6 +962,10 @@ cSampleManager::Initialise(void)
 		ASSERT(ALContext != NULL);
 		
 		alcMakeContextCurrent(ALContext);
+
+		ALCint deviceFreq = 0;
+		alcGetIntegerv(ALDevice, ALC_FREQUENCY, 1, &deviceFreq);
+		debug("Audio device runs at %d Hz\n", deviceFreq);
 	
 		const char* ext=(const char*)alGetString(AL_EXTENSIONS);
 		ASSERT(strstr(ext,"AL_SOFT_loop_points")!=NULL);

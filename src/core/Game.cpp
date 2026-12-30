@@ -91,6 +91,7 @@
 #include "TexturePools.h"
 #endif
 #include "startoptions.h"
+#include "DevMenu.h"
 
 eLevelName CGame::currLevel;
 bool CGame::bDemoMode = true;
@@ -864,6 +865,9 @@ void CGame::ShutDownForRestart(void)
 
 void CGame::InitialiseWhenRestarting(void)
 {
+#ifdef DEV_MENU
+	CDevMenu::GameRestarted();
+#endif
 	CRect rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 	CRGBA color(255, 255, 255, 255);
 	
@@ -1026,6 +1030,10 @@ void CGame::Process(void)
 		TheCamera.SetMotionBlur(0, 0, 0, 0, MOTION_BLUR_NONE);
 #ifdef DEBUGMENU
 	DebugMenuProcess();
+#endif
+#ifdef DEV_MENU
+	if (!FrontEndMenuManager.m_bMenuActive)
+		CDevMenu::Process();
 #endif
 	CCutsceneMgr::Update();
 

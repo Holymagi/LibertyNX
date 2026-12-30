@@ -101,6 +101,15 @@ RwTexDictionaryGtaStreamRead(RwStream *stream)
 static int32 numberTextures = -1;
 static int32 streamPosition;
 
+#ifdef SPLIT_TXD_LOADS
+// Only for a dictionary that was begun with RwTexDictionaryGtaStreamRead1 and hasn't failed since
+bool
+RwTexDictionaryGtaStreamIsRead(void)
+{
+	return numberTextures <= 0;
+}
+#endif
+
 RwTexDictionary*
 RwTexDictionaryGtaStreamRead1(RwStream *stream)
 {
@@ -121,6 +130,11 @@ RwTexDictionaryGtaStreamRead1(RwStream *stream)
 		return nil;
 
 	numberTextures = numTextures/2;
+#ifdef SPLIT_TXD_LOADS
+	// as many as there is time for, but at least one
+	if(CStreaming::IsLoadTimeLimited())
+		numberTextures = 0;
+#endif
 
 	while(numTextures > numberTextures){
 		numTextures--;
@@ -132,6 +146,10 @@ RwTexDictionaryGtaStreamRead1(RwStream *stream)
 			return nil;
 		}
 		RwTexDictionaryAddTexture(texDict, tex);
+#ifdef SPLIT_TXD_LOADS
+		if(!CStreaming::HasLoadTimeLeft())
+			break;
+#endif
 	}
 
 	numberTextures = numTextures;
@@ -155,6 +173,13 @@ RwTexDictionaryGtaStreamRead2(RwStream *stream, RwTexDictionary *texDict)
 			return nil;
 		}
 		RwTexDictionaryAddTexture(texDict, tex);
+#ifdef SPLIT_TXD_LOADS
+		if(!CStreaming::HasLoadTimeLeft()){
+			// the next call goes on from here
+			streamPosition = STREAMPOS(stream);
+			break;
+		}
+#endif
 	}
 
 	return texDict;

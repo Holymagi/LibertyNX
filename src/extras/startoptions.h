@@ -52,3 +52,4 @@ namespace StartOptions
 CVehicle *SpawnCarOnNearestRoad(int32 modelId);
 // Without a height, the player lands on the ground at x and y
 void TeleportPlayer(CVector position, bool hasHeight);
+void PutPlayerInCar(CVehicle *vehicle);

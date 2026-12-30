@@ -597,6 +597,11 @@ void CPad::UpdateMouse()
 		PCTempMouseControllerState.WHEELUP = 1;
 	else if ( state.lZ < 0 )
 		PCTempMouseControllerState.WHEELDN = 1;
+#elif defined LIBRW_SDL2
+	// the SDL2 skeleton has no mouse
+	(void)signX;
+	(void)signy;
+	return;
 #else
 	if ( !PSGLOBAL(cursorIsInWindow) )
 		return;
@@ -1584,7 +1589,7 @@ void CPad::StopPadsShaking(void)
 
 void CPad::StopShaking(int16 pad)
 {
-#ifdef GTA_PS2_STUFF
+#if defined GTA_PS2_STUFF || defined LIBRW_SDL2
 	ShakeFreq = 0;
 	ShakeDur = 0;
 

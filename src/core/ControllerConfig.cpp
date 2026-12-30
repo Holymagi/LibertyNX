@@ -2655,7 +2655,7 @@ const char *PlayStationButtons[][MAX_CONTROLLERACTIONS] =
 #undef PS2_SQUARE
 
 const char *NintendoSwitchButtons_noIcons[][MAX_CONTROLLERACTIONS] =
-    CONTROLLER_BUTTONS("Y", "A", "B", "X", "L", "ZL", "LS", "R", "ZR", "RS", "BACK", "D-PAD LEFT", "D-PAD RIGHT", "D-PAD DOWN");
+    CONTROLLER_BUTTONS("X", "A", "B", "Y", "L", "ZL", "LS", "R", "ZR", "RS", "MINUS", "D-PAD LEFT", "D-PAD RIGHT", "D-PAD DOWN");
 
 #ifdef BUTTON_ICONS
 const char *NintendoSwitchButtons[][MAX_CONTROLLERACTIONS] =

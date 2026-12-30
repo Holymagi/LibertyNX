@@ -1909,6 +1909,7 @@ void CTheScripts::RenderTheScriptDebugLines()
 			aStoredLines[i].color1,
 			aStoredLines[i].color2);
 	}
+	CLines::RenderLines();
 	NumScriptDebugLines = 0;
 	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)0);
 }

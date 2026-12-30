@@ -76,6 +76,9 @@ class CStreaming
 public:
 	static bool ms_disableStreaming;
 	static bool ms_bLoadingBigModel;
+#ifdef SPLIT_TXD_LOADS
+	static bool ms_bSplitTxdLoads;
+#endif
 	static int32 ms_numModelsRequested;
 	static CStreamingInfo ms_aInfoForModel[NUMSTREAMINFO];
 	static CStreamingInfo ms_startLoadedList;
@@ -165,6 +168,10 @@ public:
 	static bool ProcessLoadingChannel(int32 ch);
 	static void RetryLoadFile(int32 ch);
 	static void LoadRequestedModels(void);
+#ifdef SPLIT_TXD_LOADS
+	static bool IsLoadTimeLimited(void);
+	static bool HasLoadTimeLeft(void);	// true when there is no limit
+#endif
 	static void LoadAllRequestedModels(bool priority);
 	static void FlushChannels(void);
 	static void FlushRequestList(void);
