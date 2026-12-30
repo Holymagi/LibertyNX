@@ -10,6 +10,7 @@
 #include "GenericGameStorage.h"
 #include "Messages.h"
 #include "PCSave.h"
+#include "AtomicFile.h"
 #include "Text.h"
 
 const char* _psGetUserFilesFolder();
@@ -33,11 +34,81 @@ C_PcSave::DeleteSlot(int32 slot)
 
 	PcSaveHelper.nErrorCode = SAVESTATUS_SUCCESSFUL;
 	sprintf(FileName, "%s%i.b", DefaultPCSaveFileName, slot + 1);
+#ifdef ATOMIC_SAVES
+	AtomicFile::Delete(FileName);
+#else
 	DeleteFile(FileName);
+#endif
 	SlotSaveDate[slot][0] = '\0';
 	return true;
 }
 
+#ifdef ATOMIC_SAVES
+// A save ends with the sum of all bytes before it. CFileMgr can't tell that a write failed, reading
+// the whole file back can.
+static bool
+IsSaveFileValid(const char *path)
+{
+	FILE *file = fopen(path, "rb");
+	if (file == nil)
+		return false;
+
+	uint8 buffer[4096];
+	uint8 last[sizeof(uint32)];
+	uint32 sum = 0;
+	size_t total = 0, count;
+	while ((count = fread(buffer, 1, sizeof(buffer), file)) != 0)
+		for (size_t i = 0; i < count; i++, total++) {
+			uint8 &oldest = last[total % sizeof(last)];
+			if (total >= sizeof(last))
+				sum += oldest;
+			oldest = buffer[i];
+		}
+	fclose(file);
+
+	if (total <= sizeof(last))
+		return false;
+	uint32 stored = 0;
+	for (size_t i = 0; i < sizeof(last); i++)
+		stored |= (uint32)last[(total + i) % sizeof(last)] << (8 * i);
+	return stored == sum;
+}
+
+bool
+C_PcSave::SaveSlot(int32 slot)
+{
+	MakeValidSaveName(slot);
+	nErrorCode = SAVESTATUS_SUCCESSFUL;
+	_psGetUserFilesFolder();
+
+	char tempName[MAX_PATH];
+	AtomicFile::GetTempPath(tempName, ValidSaveName);
+	int file = AtomicFile::HasFreeSpace(ValidSaveName, SIZE_OF_ONE_GAME_IN_BYTES) ? CFileMgr::OpenFile(tempName, "wb") : 0;
+	if (file == 0) {
+		nErrorCode = SAVESTATUS_ERR_SAVE_CREATE;
+		return false;
+	}
+
+#ifdef MISSION_REPLAY
+	if (!IsQuickSave)
+#endif
+		DoGameSpecificStuffBeforeSave();
+
+	bool isWritten = GenericSave(file);
+	if (CFileMgr::CloseFile(file) != 0 && isWritten) {
+		nErrorCode = SAVESTATUS_ERR_SAVE_CLOSE;
+		return false;
+	}
+	if (!isWritten)
+		return false;
+	if (!AtomicFile::Commit(ValidSaveName, IsSaveFileValid)) {
+		nErrorCode = SAVESTATUS_ERR_SAVE_WRITE;
+		return false;
+	}
+	debug("Saved %s\n", ValidSaveName);
+	return true;
+}
+#else
 bool
 C_PcSave::SaveSlot(int32 slot)
 {
@@ -61,6 +132,7 @@ C_PcSave::SaveSlot(int32 slot)
 	PcSaveHelper.nErrorCode = SAVESTATUS_ERR_SAVE_CREATE;
 	return false;
 }
+#endif
 
 bool
 C_PcSave::PcClassSaveRoutine(int32 file, uint8 *data, uint32 size)
@@ -109,6 +181,9 @@ C_PcSave::PopulateSlotInfo()
 			SYSTEMTIME SaveDateTime;
 		} header;
 		sprintf(savename, "%s%i%s", DefaultPCSaveFileName, i + 1, ".b");
+#ifdef ATOMIC_SAVES
+		AtomicFile::Recover(savename, IsSaveFileValid);
+#endif
 		int file = CFileMgr::OpenFile(savename, "rb");
 		if (file != 0) {
 			CFileMgr::Read(file, (char*)&header, sizeof(header));

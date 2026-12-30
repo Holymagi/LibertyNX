@@ -14,6 +14,13 @@ message(STATUS "Building ${CMAKE_PROJECT_NAME} GIT SHA1: ${GIT_SHA1}")
 if(NINTENDO_SWITCH)
     list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake/nx")
     include(NXFunctions)
+
+    # librw and the game share inline headers, so both get the same flags.
+    # The game was written for x86, where char is signed, and it reads memory through unrelated types.
+    add_compile_options(-fsigned-char -fno-strict-aliasing)
+
+    set(LIBRW_PLATFORM "GL3" CACHE STRING "Platform")
+    set(LIBRW_GL3_GFXLIB "SDL2" CACHE STRING "gfxlib for gl3")
 endif()
 
 if(NOT COMMAND re3_platform_target)

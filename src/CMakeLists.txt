@@ -147,6 +147,28 @@ if(LIBRW_PLATFORM_GL3 AND LIBRW_GL3_GFXLIB STREQUAL "GLFW")
 	endif (GLFW_HAS_X11)
 endif()
 
+if(NINTENDO_SWITCH)
+    target_sources(${EXECUTABLE} PRIVATE
+        "${PROJECT_SOURCE_DIR}/platform/switch/nx_log.c"
+        "${PROJECT_SOURCE_DIR}/platform/switch/nx_platform.c"
+    )
+    target_include_directories(${EXECUTABLE} PRIVATE "${PROJECT_SOURCE_DIR}/platform/switch")
+    # nx_log.c writes a report before the game aborts
+    target_link_options(${EXECUTABLE} PRIVATE -Wl,--wrap=abort)
+endif()
+
+# LIBRW_PLATFORM_GL3 is not set here, it stays inside the librw directory
+if(LIBRW_PLATFORM STREQUAL "GL3" AND LIBRW_GL3_GFXLIB STREQUAL "SDL2")
+    # librw picks the first GL profile that gives a window without checking for a context.
+    # skel/sdl2/sdl2.cpp answers these two calls and fails the window when there is none.
+    # It also opens OpenAL's audio device at the rate of the console.
+    target_link_options(${EXECUTABLE} PRIVATE
+        -Wl,--wrap=SDL_CreateWindow
+        -Wl,--wrap=SDL_GL_CreateContext
+        -Wl,--wrap=SDL_OpenAudioDevice
+    )
+endif()
+
 set_target_properties(${EXECUTABLE}
     PROPERTIES
         C_STANDARD 11

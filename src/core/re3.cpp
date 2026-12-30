@@ -46,6 +46,7 @@
 #include "Population.h"
 #include "IniFile.h"
 #include "Zones.h"
+#include "AtomicFile.h"
 
 #include "crossplatform.h"
 
@@ -185,8 +186,30 @@ CustomFrontendOptionsPopulate(void)
 #define MINI_CASE_SENSITIVE
 #include "ini.h"
 
-mINI::INIFile ini("re3.ini");
+#ifdef ATOMIC_SAVES
+// next to the saves, so an update of the game never overwrites it
+#define SETTINGS_PATH "userfiles/re3.ini"
+#else
+#define SETTINGS_PATH "re3.ini"
+#endif
+
+mINI::INIFile ini(SETTINGS_PATH);
 mINI::INIStructure cfg;
+
+static void WriteSettings(void)
+{
+#ifdef ATOMIC_SAVES
+	char tempPath[MAX_PATH];
+	AtomicFile::GetTempPath(tempPath, SETTINGS_PATH);
+	mINI::INIFile temp(tempPath);
+	if (temp.generate(cfg))
+		AtomicFile::Commit(SETTINGS_PATH, AtomicFile::IsNotEmpty);
+	else
+		debug("Couldn't write %s\n", tempPath);
+#else
+	ini.write(cfg);
+#endif
+}
 
 bool ReadIniIfExists(const char *cat, const char *key, uint32 *out)
 {
@@ -467,11 +490,14 @@ void SaveINIControllerSettings()
 #endif
 	StoreIni("Controller", "PadButtonsInited", ControlsManager.ms_padButtonsInited);
 
-	ini.write(cfg);
+	WriteSettings();
 }
 
 bool LoadINISettings()
 {
+#ifdef ATOMIC_SAVES
+	AtomicFile::Recover(SETTINGS_PATH, AtomicFile::IsNotEmpty);
+#endif
 	if (!ini.read(cfg))
 		return false;
 
@@ -664,7 +690,7 @@ void SaveINISettings()
 	}
 #endif
 
-	ini.write(cfg);
+	WriteSettings();
 }
 
 #endif
@@ -1133,7 +1159,7 @@ void re3_assert(const char *expr, const char *filename, unsigned int lineno, con
 #else
 	// TODO
 	printf("\nRE3 ASSERT FAILED\n\tFile: %s\n\tLine: %d\n\tFunction: %s\n\tExpression: %s\n",filename,lineno,func,expr);
-	assert(false);
+	abort(); // assert would call this function again
 #endif
 }
 #endif

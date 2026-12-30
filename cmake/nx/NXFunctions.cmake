@@ -24,6 +24,23 @@ function(re3_platform_target TARGET)
             ICON "${PROJECT_SOURCE_DIR}/res/images/logo_256.jpg"
         )
 
+        # crash addresses are looked up in this list
+        add_custom_command(TARGET ${TARGET} POST_BUILD
+            COMMAND "${CMAKE_NM}" -CSn "$<TARGET_FILE:${TARGET}>" > "$<TARGET_FILE:${TARGET}>.symbols.txt"
+            BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/${TARGET}.elf.symbols.txt"
+            VERBATIM
+        )
+
+        set(NRO "${CMAKE_CURRENT_BINARY_DIR}/${TARGET}.nro")
+        add_custom_command(
+            OUTPUT "${NRO}.sha256"
+            COMMAND "${CMAKE_COMMAND}" "-DFILE=${NRO}" -P "${PROJECT_SOURCE_DIR}/cmake/nx/WriteSha256.cmake"
+            DEPENDS "${NRO}"
+            VERBATIM
+        )
+        add_custom_target(${TARGET}_sha256 ALL DEPENDS "${NRO}.sha256")
+        add_dependencies(${TARGET}_sha256 ${TARGET}_nro)
+
         if(${PROJECT}_INSTALL AND RPT_INSTALL)
             get_target_property(TARGET_OUTPUT_NAME ${TARGET} OUTPUT_NAME)
             if(NOT TARGET_OUTPUT_NAME)

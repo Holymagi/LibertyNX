@@ -268,6 +268,9 @@ enum Config {
 #define MORE_LANGUAGES		// Add more translations to the game
 #define COMPATIBLE_SAVES // this allows changing structs while keeping saves compatible, and keeps saves compatible between platforms, needs to be enabled on 64bit builds!
 #define FIX_INCOMPATIBLE_SAVES // try to fix incompatible saves, requires COMPATIBLE_SAVES
+#ifdef __SWITCH__
+#define ATOMIC_SAVES // check a save before it replaces the old one, and keep that one as .libertynx.bak
+#endif
 #define LOAD_INI_SETTINGS // as the name suggests. fundamental for CUSTOM_FRONTEND_OPTIONS
 
 #define NO_MOVIES	// add option to disable intro videos
@@ -371,7 +374,9 @@ enum Config {
 #		define GRAPHICS_MENU_OPTIONS // otherwise Display settings will be scrollable
 #		define NO_ISLAND_LOADING  // disable loadscreen between islands via loading all island data at once, consumes more memory and CPU
 #		define CUTSCENE_BORDERS_SWITCH
+#	ifndef __SWITCH__ // its EGL has no multisampled windows, the game wouldn't start with one
 #		define MULTISAMPLING		// adds MSAA option
+#	endif
 #		define INVERT_LOOK_FOR_PAD // add bInvertLook4Pad from VC
 #		define PED_CAR_DENSITY_SLIDERS
 #	endif

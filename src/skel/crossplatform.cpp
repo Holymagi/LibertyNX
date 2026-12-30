@@ -187,6 +187,19 @@ char* casepath(char const* path, bool checkPathFirst)
         return nil;
     }
 
+#ifdef __SWITCH__
+    // The SD card doesn't tell upper case from lower case, so only the slashes can be wrong
+    char* fixed = strdup(path);
+    char* end = fixed;
+    for (const char* c = trim(fixed); *c != '\0'; c++) {
+        char next = *c == '\\' ? '/' : *c;
+        if (next != '/' || end == fixed || end[-1] != '/')
+            *end++ = next;
+    }
+    *end = '\0';
+    return fixed;
+#endif
+
     size_t l = strlen(path);
     char* p = (char*)alloca(l + 1);
     char* out = (char*)malloc(l + 3); // for extra ./

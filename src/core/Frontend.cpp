@@ -819,7 +819,7 @@ CMenuManager::CentreMousePointer()
 		Point.y = SCREEN_HEIGHT / 2;
 		ClientToScreen(PSGLOBAL(window), &Point);
 		SetCursorPos(Point.x, Point.y);
-#elif defined RW_GL3
+#elif defined RW_GL3 && !defined LIBRW_SDL2
 		glfwSetCursorPos(PSGLOBAL(window), SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2);
 #endif
 
@@ -5157,6 +5157,10 @@ CMenuManager::ProcessButtonPresses(void)
 							PSGLOBAL(joy1)->GetCapabilities(&devCaps);
 							ControlsManager.InitDefaultControlConfigJoyPad(devCaps.dwButtons);
 						}
+#elif defined LIBRW_SDL2
+						int count = GetPadButtonCount(0);
+						if (count != 0)
+							ControlsManager.InitDefaultControlConfigJoyPad(count);
 #else
 						if (PSGLOBAL(joy1id) != -1 && glfwJoystickPresent(PSGLOBAL(joy1id))) {
 							int count;
@@ -5663,7 +5667,7 @@ void
 CMenuManager::ShutdownJustMenu()
 {
 	// In case we're windowed, keep mouse centered while in game. Done in main.cpp in other conditions.
-#if defined(RW_GL3) && defined(IMPROVED_VIDEOMODE)
+#if defined(RW_GL3) && !defined(LIBRW_SDL2) && defined(IMPROVED_VIDEOMODE)
 	glfwSetInputMode(PSGLOBAL(window), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 #endif
 	m_bMenuActive = false;
@@ -5779,7 +5783,7 @@ CMenuManager::SwitchMenuOnAndOff()
 		m_bMenuStateChanged = true;
 		
 		// In case we're windowed, keep mouse centered while in game. Done in main.cpp in other conditions.
-#if defined(RW_GL3) && defined(IMPROVED_VIDEOMODE)
+#if defined(RW_GL3) && !defined(LIBRW_SDL2) && defined(IMPROVED_VIDEOMODE)
 		glfwSetInputMode(PSGLOBAL(window), GLFW_CURSOR, m_bMenuActive && m_nPrefsWindowed ? GLFW_CURSOR_HIDDEN : GLFW_CURSOR_DISABLED);
 #endif
 	}

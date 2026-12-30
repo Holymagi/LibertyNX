@@ -1,0 +1,115 @@
+#include "nx_platform.h"
+
+#include <malloc.h>
+#include <stdio.h>
+#include <switch.h>
+
+#define HANDHELD_WIDTH 1280
+#define HANDHELD_HEIGHT 720
+#define DOCKED_WIDTH 1920
+#define DOCKED_HEIGHT 1080
+
+#define RUMBLE_FREQUENCY_LOW 160.0f
+#define RUMBLE_FREQUENCY_HIGH 320.0f
+#define MOTORS_PER_PAD 2
+
+// libnx claims all memory the process may use as the heap when it starts, and sets these to its bounds
+extern char *fake_heap_start;
+extern char *fake_heap_end;
+
+bool
+NxPlatform_IsApplication(void)
+{
+	AppletType type = appletGetAppletType();
+	return type == AppletType_Application || type == AppletType_SystemApplication;
+}
+
+void
+NxPlatform_ShowFatalError(const char *message)
+{
+	PadState pad;
+
+	consoleInit(NULL);
+	padConfigureInput(1, HidNpadStyleSet_NpadStandard);
+	padInitializeDefault(&pad);
+
+	printf("\n  LibertyNX\n\n  %s\n\n  Press + to exit.\n", message);
+
+	while (appletMainLoop()) {
+		padUpdate(&pad);
+		if (padGetButtonsDown(&pad) & HidNpadButton_Plus)
+			break;
+		consoleUpdate(NULL);
+	}
+
+	consoleExit(NULL);
+}
+
+void
+NxPlatform_GetScreenSize(int *width, int *height)
+{
+	bool docked = appletGetOperationMode() == AppletOperationMode_Console;
+	*width = docked ? DOCKED_WIDTH : HANDHELD_WIDTH;
+	*height = docked ? DOCKED_HEIGHT : HANDHELD_HEIGHT;
+}
+
+size_t
+NxPlatform_GetFreeMemory(void)
+{
+	size_t heapSize = (size_t)(fake_heap_end - fake_heap_start);
+	return heapSize - mallinfo().uordblks;
+}
+
+void
+NxPlatform_LockExit(void)
+{
+	appletLockExit();
+}
+
+void
+NxPlatform_UnlockExit(void)
+{
+	appletUnlockExit();
+}
+
+// Not SDL_GameControllerRumble: its Switch driver sends an amplitude of 320 however weak the shake is
+void
+NxPlatform_SetRumble(float amplitude)
+{
+	static const struct {
+		HidNpadIdType id;
+		HidNpadStyleTag style;
+	} pads[] = {
+		{ HidNpadIdType_Handheld, HidNpadStyleTag_NpadHandheld },
+		{ HidNpadIdType_No1, HidNpadStyleTag_NpadJoyDual },
+		{ HidNpadIdType_No1, HidNpadStyleTag_NpadFullKey },
+	};
+	enum { NUM_PADS = sizeof(pads) / sizeof(pads[0]) };
+	static HidVibrationDeviceHandle motors[NUM_PADS][MOTORS_PER_PAD];
+	static bool usable[NUM_PADS];
+	static bool initialised;
+
+	if (!initialised) {
+		for (int i = 0; i < NUM_PADS; i++)
+			usable[i] = R_SUCCEEDED(hidInitializeVibrationDevices(motors[i], MOTORS_PER_PAD, pads[i].id, pads[i].style));
+		initialised = true;
+	}
+
+	if (!(amplitude > 0.0f))
+		amplitude = 0.0f;
+	else if (amplitude > 1.0f)
+		amplitude = 1.0f;
+
+	HidVibrationValue values[MOTORS_PER_PAD];
+	for (int i = 0; i < MOTORS_PER_PAD; i++) {
+		values[i].amp_low = amplitude;
+		values[i].freq_low = RUMBLE_FREQUENCY_LOW;
+		values[i].amp_high = amplitude;
+		values[i].freq_high = RUMBLE_FREQUENCY_HIGH;
+	}
+
+	// a pad that was put down while it shook must stop too, so 0 goes to all of them
+	for (int i = 0; i < NUM_PADS; i++)
+		if (usable[i] && (amplitude == 0.0f || (hidGetNpadStyleSet(pads[i].id) & pads[i].style)))
+			hidSendVibrationValues(motors[i], values, MOTORS_PER_PAD);
+}

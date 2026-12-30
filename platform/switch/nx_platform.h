@@ -1,0 +1,37 @@
+#ifndef NX_PLATFORM_H
+#define NX_PLATFORM_H
+
+// The engine reaches libnx only through this header, so <switch.h> stays out of the C++ sources.
+// SDL2 owns the pads, the touch screen and the window, nothing here may set them up again.
+
+#include <stdbool.h>
+#include <stddef.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// false in an applet, such as the album, where too little memory is left for the game
+bool NxPlatform_IsApplication(void);
+
+// Shows a text screen until + is pressed. Only for when no window is open: it takes over the screen
+void NxPlatform_ShowFatalError(const char *message);
+
+// 1280x720 in handheld mode, 1920x1080 in the dock
+void NxPlatform_GetScreenSize(int *width, int *height);
+
+// What malloc can still hand out
+size_t NxPlatform_GetFreeMemory(void);
+
+// Asks the system to wait when the player closes the game, so a save is never cut off
+void NxPlatform_LockExit(void);
+void NxPlatform_UnlockExit(void);
+
+// Sets how strong the pads of the first player shake, from 0 to 1, until the next call
+void NxPlatform_SetRumble(float amplitude);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

@@ -29,6 +29,7 @@ bool FixSave(int32 slot, uint8 save_type);
 
 extern class CDate CompileDateAndTime;
 
+extern const uint32 SIZE_OF_ONE_GAME_IN_BYTES;
 extern char DefaultPCSaveFileName[260];
 extern char ValidSaveName[260];
 extern char LoadFileName[256];
