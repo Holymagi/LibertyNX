@@ -233,7 +233,7 @@ Spawn(int32 i)
 	// a boat lands in front of the camera, and the RC car is too small to sit in
 	if (entersSpawned && vehicle->IsCar() && id != MI_RCBANDIT && !FindPlayerPed()->bInVehicle)
 		PutPlayerInCar(vehicle);
-	CDevMenu::SetMessage("Spawned: %s", GetVehicleName(id));
+	CDevMenu::SetMessage(id == MI_RCBANDIT ? "Spawned: %s. It is too small to get into" : "Spawned: %s", GetVehicleName(id));
 }
 
 static const CDevItem spawnerItems[] = {
