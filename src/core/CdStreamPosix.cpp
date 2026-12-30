@@ -22,6 +22,7 @@
 #include "CdStream.h"
 #include "rwcore.h"
 #include "MemoryMgr.h"
+#include "FrameStats.h"
 
 #define CDDEBUG(f, ...)   debug ("%s: " f "\n", "cdvd_stream", ## __VA_ARGS__)
 #define CDTRACE(f, ...)   printf("%s: " f "\n", "cdvd_stream", ## __VA_ARGS__)
@@ -410,6 +411,7 @@ CdStreamSync(int32 channel)
 
 	if ( pChannel->nSectorsToRead != 0 )
 	{
+		FRAME_PART(FRAMEPART_CARD);
 		pChannel->bLocked = true;
 		while (pChannel->bLocked && pChannel->nSectorsToRead != 0){
 			sem_wait(pChannel->pDoneSemaphore);

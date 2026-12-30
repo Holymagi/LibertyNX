@@ -270,6 +270,7 @@ enum Config {
 #define FIX_INCOMPATIBLE_SAVES // try to fix incompatible saves, requires COMPATIBLE_SAVES
 #ifdef __SWITCH__
 #define ATOMIC_SAVES // check a save before it replaces the old one, and keep that one as .libertynx.bak
+#define FRAME_STATS // measure frames and loads for the overlay and the log, see src/devmenu/FrameStats.h
 #endif
 #define LOAD_INI_SETTINGS // as the name suggests. fundamental for CUSTOM_FRONTEND_OPTIONS
 

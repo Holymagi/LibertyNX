@@ -149,12 +149,18 @@ endif()
 
 if(NINTENDO_SWITCH)
     target_sources(${EXECUTABLE} PRIVATE
+        "${PROJECT_SOURCE_DIR}/platform/switch/nx_gpu_buffers.c"
         "${PROJECT_SOURCE_DIR}/platform/switch/nx_log.c"
         "${PROJECT_SOURCE_DIR}/platform/switch/nx_platform.c"
     )
     target_include_directories(${EXECUTABLE} PRIVATE "${PROJECT_SOURCE_DIR}/platform/switch")
     # nx_log.c writes a report before the game aborts
     target_link_options(${EXECUTABLE} PRIVATE -Wl,--wrap=abort)
+    # nx_gpu_buffers.c stands between the graphics driver and its buffer objects
+    target_link_options(${EXECUTABLE} PRIVATE
+        -Wl,--wrap=nouveau_bo_new
+        -Wl,--wrap=nouveau_bo_ref
+    )
 endif()
 
 # LIBRW_PLATFORM_GL3 is not set here, it stays inside the librw directory

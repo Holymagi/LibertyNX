@@ -31,6 +31,7 @@
 #include "Radar.h"
 #include "startoptions.h"
 #include "debugmenu.h"
+#include "FrameStats.h"
 #include "Frontend.h"
 #include "WaterLevel.h"
 #include "main.h"
@@ -566,6 +567,11 @@ bool LoadINISettings()
 #ifdef NO_MOVIES
 	ReadIniIfExists("General", "NoMovies", &gbNoMovies);
 #endif
+#ifdef FRAME_STATS
+	ReadIniIfExists("LibertyNX", "FrameOverlay", &CFrameStats::ms_overlay);
+	CFrameStats::ms_overlay = Clamp(CFrameStats::ms_overlay, FRAMEOVERLAY_OFF, NUM_FRAMEOVERLAYS - 1);
+	ReadIniIfExists("LibertyNX", "LoadProfiler", &CFrameStats::ms_bLoadProfiler);
+#endif
 
 #ifdef CUSTOM_FRONTEND_OPTIONS
 	bool migrate = cfg.get("FrontendOptions").size() != 0;
@@ -672,6 +678,10 @@ void SaveINISettings()
 #endif
 #ifdef NO_MOVIES
 	StoreIni("General", "NoMovies", gbNoMovies);
+#endif
+#ifdef FRAME_STATS
+	StoreIni("LibertyNX", "FrameOverlay", CFrameStats::ms_overlay);
+	StoreIni("LibertyNX", "LoadProfiler", CFrameStats::ms_bLoadProfiler);
 #endif
 #ifdef CUSTOM_FRONTEND_OPTIONS
 	for (int i = 0; i < MENUPAGES; i++) {

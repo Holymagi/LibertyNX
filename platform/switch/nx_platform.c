@@ -60,6 +60,55 @@ NxPlatform_GetFreeMemory(void)
 	return heapSize - mallinfo().uordblks;
 }
 
+double
+NxPlatform_GetTime(void)
+{
+	return armTicksToNs(armGetSystemTick()) / 1000000.0;
+}
+
+static int
+GetClockMHz(ClkrstSession *session, bool isOpen)
+{
+	u32 hz;
+	if (!isOpen || R_FAILED(clkrstGetClockRate(session, &hz)) || hz == 0)
+		return NX_STATUS_UNKNOWN;
+	return hz / 1000000;
+}
+
+// The services stay open until the game ends, libnx and the system clean them up then
+void
+NxPlatform_GetStatus(NxStatus *status)
+{
+	static bool initialised, hasClocks, hasCpu, hasGpu, hasTemperature, hasBattery;
+	static ClkrstSession cpu, gpu;
+	static TsSession temperature;
+
+	if (!initialised) {
+		hasClocks = R_SUCCEEDED(clkrstInitialize());
+		hasCpu = hasClocks && R_SUCCEEDED(clkrstOpenSession(&cpu, PcvModuleId_CpuBus, 3));
+		hasGpu = hasClocks && R_SUCCEEDED(clkrstOpenSession(&gpu, PcvModuleId_GPU, 3));
+		hasTemperature = R_SUCCEEDED(tsInitialize()) &&
+			R_SUCCEEDED(tsOpenSession(&temperature, TsDeviceCode_LocationExternal));
+		hasBattery = R_SUCCEEDED(psmInitialize());
+		initialised = true;
+	}
+
+	status->cpuMHz = GetClockMHz(&cpu, hasCpu);
+	status->gpuMHz = GetClockMHz(&gpu, hasGpu);
+
+	float degrees;
+	bool isWarm = hasTemperature && R_SUCCEEDED(tsSessionGetTemperature(&temperature, &degrees));
+	status->temperature = isWarm ? (int)(degrees + 0.5f) : NX_STATUS_UNKNOWN;
+
+	u32 percent;
+	bool isCharged = hasBattery && R_SUCCEEDED(psmGetBatteryChargePercentage(&percent));
+	status->batteryPercent = isCharged ? (int)percent : NX_STATUS_UNKNOWN;
+
+	status->isDocked = appletGetOperationMode() == AppletOperationMode_Console;
+	status->totalMemory = (size_t)(fake_heap_end - fake_heap_start);
+	status->usedMemory = mallinfo().uordblks;
+}
+
 void
 NxPlatform_LockExit(void)
 {

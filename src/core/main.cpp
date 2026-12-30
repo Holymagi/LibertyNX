@@ -73,6 +73,7 @@
 #include "custompipes.h"
 #include "screendroplets.h"
 #include "MemoryHeap.h"
+#include "FrameStats.h"
 #ifdef USE_OUR_VERSIONING
 #include "GitSHA1.h"
 #endif
@@ -215,7 +216,11 @@ DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomR
 	CameraSize(Scene.camera, nil, SCREEN_VIEWWINDOW, SCREEN_ASPECT_RATIO);
 #endif
 	CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
-	RwCameraClear(Scene.camera, &TopColor.rwRGBA, CLEARMODE);
+	{
+		// the first drawing of a frame waits until the screen has let go of a buffer
+		FRAME_PART(FRAMEPART_SWAP);
+		RwCameraClear(Scene.camera, &TopColor.rwRGBA, CLEARMODE);
+	}
 
 	if(!RsCameraBeginUpdate(Scene.camera))
 		return false;
@@ -240,7 +245,11 @@ DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, int16
 	CameraSize(Scene.camera, nil, SCREEN_VIEWWINDOW, SCREEN_ASPECT_RATIO);
 #endif
 	CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
-	RwCameraClear(Scene.camera, &gColourTop, CLEARMODE);
+	{
+		// the first drawing of a frame waits until the screen has let go of a buffer
+		FRAME_PART(FRAMEPART_SWAP);
+		RwCameraClear(Scene.camera, &gColourTop, CLEARMODE);
+	}
 
 	if(!RsCameraBeginUpdate(Scene.camera))
 		return false;
@@ -394,7 +403,13 @@ DoRWStuffEndOfFrame(void)
 	CDebug::DebugDisplayTextBuffer();
 	FlushObrsPrintfs();
 	RwCameraEndUpdate(Scene.camera);
-	RsCameraShowRaster(Scene.camera);
+	{
+		FRAME_PART(FRAMEPART_SWAP);
+		RsCameraShowRaster(Scene.camera);
+	}
+#ifdef FRAME_STATS
+	CFrameStats::FrameShown();
+#endif
 #ifndef MASTER
 	char s[48];
 #ifdef THIS_IS_STUPID
@@ -1075,11 +1090,13 @@ DisplayGameDebugText()
 	static bool bDisplayPosn = false;
 	static bool bDisplayRate = false;
 #ifndef FINAL
+#ifdef DEBUGMENU
 	{
 		SETTWEAKPATH("Debug");
 		TWEAKBOOL(bDisplayPosn);
 		TWEAKBOOL(bDisplayRate);
 	}
+#endif
 
 	if(gbPrintMemoryUsage)
 		PrintMemoryUsage();
@@ -1535,6 +1552,9 @@ Render2dStuffAfterFade(void)
 
 	CHud::DrawAfterFade();
 	CFont::DrawFonts();
+#ifdef FRAME_STATS
+	CFrameStats::DrawOverlay();
+#endif
 	POP_RENDERGROUP();
 }
 
@@ -1734,6 +1754,7 @@ RestoreMovingEntities(void)
 void
 Idle(void *arg)
 {
+	FRAME_PART(FRAMEPART_GAME);
 #ifdef ASPECT_RATIO_SCALE
 	CDraw::SetAspectRatio(CDraw::FindAspectRatio());
 #endif
@@ -1791,6 +1812,7 @@ Idle(void *arg)
 			CGame::Process();
 			TheCamera.UpdateAverageSpeed();
 			CPointLights::EndLogicalFrame();
+			FRAME_PART(FRAMEPART_AUDIO);
 			DMAudio.Service();
 		}
 		CTimer::SetTimeStepForRender();
@@ -1829,6 +1851,7 @@ Idle(void *arg)
 	if(arg == nil)
 		return;
 
+	FRAME_PART(FRAMEPART_RENDER);
 	PUSH_MEMID(MEMID_RENDER);
 
 	if((!FrontEndMenuManager.m_bMenuActive || FrontEndMenuManager.m_bRenderGameInMenu) &&
@@ -1926,7 +1949,10 @@ Idle(void *arg)
 		// the menu fades by drawing over what is in the buffer, and a page switch clears only
 		// two of the swap buffers to black, so with three a stale frame shows through on each
 		// third frame. Clear the picture to black here instead, each frame
-		RwCameraClear(Scene.camera, &gColourBlack, CLEARMODE | rwCAMERACLEARIMAGE);
+		{
+			FRAME_PART(FRAMEPART_SWAP);
+			RwCameraClear(Scene.camera, &gColourBlack, CLEARMODE | rwCAMERACLEARIMAGE);
+		}
 		if(!RsCameraBeginUpdate(Scene.camera))
 			goto popret;
 	}
@@ -1959,6 +1985,9 @@ Idle(void *arg)
 		tbDisplay();
 
 	DoRWStuffEndOfFrame();
+#ifdef FRAME_STATS
+	CFrameStats::EndFrame();
+#endif
 
 	POP_MEMID();	// MEMID_RENDER
 
@@ -1972,6 +2001,7 @@ popret:	POP_MEMID();	// MEMID_RENDER
 void
 FrontendIdle(void)
 {
+	FRAME_PART(FRAMEPART_GAME);
 #ifdef ASPECT_RATIO_SCALE
 	CDraw::SetAspectRatio(CDraw::FindAspectRatio());
 #endif
@@ -2000,7 +2030,10 @@ FrontendIdle(void)
 #endif
 	CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
 	// black each frame, see Idle()
-	RwCameraClear(Scene.camera, &gColourBlack, CLEARMODE | rwCAMERACLEARIMAGE);
+	{
+		FRAME_PART(FRAMEPART_SWAP);
+		RwCameraClear(Scene.camera, &gColourBlack, CLEARMODE | rwCAMERACLEARIMAGE);
+	}
 	if(!RsCameraBeginUpdate(Scene.camera))
 		return;
 
@@ -2010,6 +2043,9 @@ FrontendIdle(void)
 	Render2dStuffAfterFade();
 //	CFont::DrawFonts(); // redundant
 	DoRWStuffEndOfFrame();
+#ifdef FRAME_STATS
+	CFrameStats::EndFrame();
+#endif
 }
 
 void

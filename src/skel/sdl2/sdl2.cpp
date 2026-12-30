@@ -32,6 +32,7 @@
 #include "PCSave.h"
 #include "AnimViewer.h"
 #include "MemoryMgr.h"
+#include "FrameStats.h"
 
 long _dwOperatingSystemVersion;
 size_t _dwMemAvailPhys;
@@ -409,7 +410,11 @@ InitialiseRenderWare(void)
 	openParams.window = &PSGLOBAL(window);
 	openParams.fullscreen = FALSE;
 
-	return RsEventHandler(rsRWINITIALIZE, &openParams) != rsEVENTERROR;
+	if (RsEventHandler(rsRWINITIALIZE, &openParams) == rsEVENTERROR)
+		return false;
+
+	CFrameStats::TimeGLCalls();
+	return true;
 }
 
 static void
@@ -965,6 +970,7 @@ main(int argc, char *argv[])
 			SDL_GameControllerClose(Controllers[i]);
 	SDL_Quit();
 
+	CFrameStats::LogSession();
 	printf("Clean exit\n");
 	NxLog_Close();
 	NxPlatform_UnlockExit();

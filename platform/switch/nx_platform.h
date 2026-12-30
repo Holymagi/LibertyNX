@@ -23,6 +23,24 @@ void NxPlatform_GetScreenSize(int *width, int *height);
 // What malloc can still hand out
 size_t NxPlatform_GetFreeMemory(void);
 
+// Milliseconds on a clock that never stops or jumps
+double NxPlatform_GetTime(void);
+
+#define NX_STATUS_UNKNOWN (-1)
+
+typedef struct {
+	int cpuMHz;	// each of these four is NX_STATUS_UNKNOWN when the system doesn't tell
+	int gpuMHz;
+	int temperature;	// of the main chip, in degrees Celsius
+	int batteryPercent;
+	bool isDocked;
+	size_t usedMemory;	// of what malloc has
+	size_t totalMemory;
+} NxStatus;
+
+// Asks several system services, so not something to do in every frame
+void NxPlatform_GetStatus(NxStatus *status);
+
 // Asks the system to wait when the player closes the game, so a save is never cut off
 void NxPlatform_LockExit(void);
 void NxPlatform_UnlockExit(void);

@@ -36,6 +36,7 @@
 #include "Font.h"
 #include "MemoryMgr.h"
 #include "MemoryHeap.h"
+#include "FrameStats.h"
 
 bool CStreaming::ms_disableStreaming;
 bool CStreaming::ms_bLoadingBigModel;
@@ -307,6 +308,7 @@ CStreaming::Update(void)
 	CEntity *train;
 	CStreamingInfo *si, *prev;
 	bool requestedSubway = false;
+	FRAME_PART(FRAMEPART_STREAMING);
 
 #ifndef MASTER
 	timeProcessingTXD = 0;
@@ -497,11 +499,17 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 	RwMemory mem;
 	RwStream *stream;
 	int cdsize;
+#ifndef FRAME_STATS
 	uint32 startTime, endTime, timeDiff;
+#endif
 	CBaseModelInfo *mi;
 	bool success;
 
+#ifdef FRAME_STATS
+	CFrameStats::StartLoad();
+#else
 	startTime = CTimer::GetCurrentTimeInCycles() / CTimer::GetCyclesPerMillisecond();
+#endif
 
 	cdsize = ms_aInfoForModel[streamId].GetCdSize();
 	mem.start = (uint8*)buf;
@@ -639,6 +647,12 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 #endif
 	}
 
+#ifdef FRAME_STATS
+	if(streamId < STREAM_OFFSET_TXD)
+		CFrameStats::EndLoad("model", CModelInfo::GetModelInfo(streamId)->GetModelName(), false);
+	else
+		CFrameStats::EndLoad("txd", CTxdStore::GetTxdName(streamId - STREAM_OFFSET_TXD), true);
+#else
 	endTime = CTimer::GetCurrentTimeInCycles() / CTimer::GetCyclesPerMillisecond();
 	timeDiff = endTime - startTime;
 	if(timeDiff > 5){
@@ -647,6 +661,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 		else
 			debug("txd %s took %d ms\n", CTxdStore::GetTxdName(streamId - STREAM_OFFSET_TXD), timeDiff);
 	}
+#endif
 
 	return true;
 }
@@ -657,11 +672,17 @@ CStreaming::FinishLoadingLargeFile(int8 *buf, int32 streamId)
 {
 	RwMemory mem;
 	RwStream *stream;
+#ifndef FRAME_STATS
 	uint32 startTime, endTime, timeDiff;
+#endif
 	CBaseModelInfo *mi;
 	bool success;
 
+#ifdef FRAME_STATS
+	CFrameStats::StartLoad();
+#else
 	startTime = CTimer::GetCurrentTimeInCycles() / CTimer::GetCyclesPerMillisecond();
+#endif
 
 	if(ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_STARTED){
 		if(streamId < STREAM_OFFSET_TXD)
@@ -713,6 +734,12 @@ CStreaming::FinishLoadingLargeFile(int8 *buf, int32 streamId)
 
 	UpdateMemoryUsed();	// directly after pop on PS2
 
+#ifdef FRAME_STATS
+	if(streamId < STREAM_OFFSET_TXD)
+		CFrameStats::EndLoad("finish model", CModelInfo::GetModelInfo(streamId)->GetModelName(), false);
+	else
+		CFrameStats::EndLoad("finish txd", CTxdStore::GetTxdName(streamId - STREAM_OFFSET_TXD), true);
+#else
 	endTime = CTimer::GetCurrentTimeInCycles() / CTimer::GetCyclesPerMillisecond();
 	timeDiff = endTime - startTime;
 	if(timeDiff > 5){
@@ -721,6 +748,7 @@ CStreaming::FinishLoadingLargeFile(int8 *buf, int32 streamId)
 		else
 			debug("finish txd %s took %d ms\n", CTxdStore::GetTxdName(streamId - STREAM_OFFSET_TXD), timeDiff);
 	}
+#endif
 
 	return true;
 }
@@ -2075,6 +2103,7 @@ CStreaming::LoadAllRequestedModels(bool priority)
 	if(bInsideLoadAll)
 		return;
 
+	FRAME_PART(FRAMEPART_STREAMING);
 	FlushChannels();
 	imgOffset = GetCdImageOffset(CdStreamGetLastPosn());
 
@@ -2705,6 +2734,7 @@ CStreaming::LoadScene(const CVector &pos)
 {
 	CStreamingInfo *si, *prev;
 	eLevelName level;
+	FRAME_PART(FRAMEPART_STREAMING);
 
 	level = CTheZones::GetLevelFromPosition(&pos);
 	debug("Start load scene\n");
