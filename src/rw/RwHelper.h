@@ -30,6 +30,9 @@ void RenderSkeleton(RpHAnimHierarchy *hier);
 RwTexDictionary *RwTexDictionaryGtaStreamRead(RwStream *stream);
 RwTexDictionary *RwTexDictionaryGtaStreamRead1(RwStream *stream);
 RwTexDictionary *RwTexDictionaryGtaStreamRead2(RwStream *stream, RwTexDictionary *texDict);
+#ifdef SPLIT_TXD_LOADS
+bool RwTexDictionaryGtaStreamIsRead(void);
+#endif
 void ReadVideoCardCapsFile(uint32&, uint32&, uint32&, uint32&);
 bool CheckVideoCardCaps(void);
 void WriteVideoCardCapsFile(void);

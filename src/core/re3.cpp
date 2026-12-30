@@ -575,6 +575,9 @@ bool LoadINISettings()
 	ReadIniIfExists("LibertyNX", "BufferPool", &useBufferPool);
 	CFrameStats::SetBufferPool(useBufferPool);
 #endif
+#ifdef SPLIT_TXD_LOADS
+	ReadIniIfExists("LibertyNX", "SplitTxdLoads", &CStreaming::ms_bSplitTxdLoads);
+#endif
 
 #ifdef CUSTOM_FRONTEND_OPTIONS
 	bool migrate = cfg.get("FrontendOptions").size() != 0;
@@ -686,6 +689,9 @@ void SaveINISettings()
 	StoreIni("LibertyNX", "FrameOverlay", CFrameStats::ms_overlay);
 	StoreIni("LibertyNX", "LoadProfiler", CFrameStats::ms_bLoadProfiler);
 	StoreIni("LibertyNX", "BufferPool", CFrameStats::IsBufferPoolOn());
+#endif
+#ifdef SPLIT_TXD_LOADS
+	StoreIni("LibertyNX", "SplitTxdLoads", CStreaming::ms_bSplitTxdLoads);
 #endif
 #ifdef CUSTOM_FRONTEND_OPTIONS
 	for (int i = 0; i < MENUPAGES; i++) {

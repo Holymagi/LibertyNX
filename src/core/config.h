@@ -273,7 +273,8 @@ enum Config {
 #ifdef __SWITCH__
 #define ATOMIC_SAVES // check a save before it replaces the old one, and keep that one as .libertynx.bak
 #define FRAME_STATS // measure frames and loads for the overlay and the log, see src/devmenu/FrameStats.h
-#define DEV_MENU // the developer menu on L3 + R3, see src/devmenu/DevMenu.h. Needs FRAME_STATS
+#define SPLIT_TXD_LOADS // spread the textures that stream in over several frames, see CStreaming::HasLoadTimeLeft
+#define DEV_MENU // the developer menu on L3 + R3, see src/devmenu/DevMenu.h. Needs FRAME_STATS and SPLIT_TXD_LOADS
 #endif
 #define LOAD_INI_SETTINGS // as the name suggests. fundamental for CUSTOM_FRONTEND_OPTIONS
 

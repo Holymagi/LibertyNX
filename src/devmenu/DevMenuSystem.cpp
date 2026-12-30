@@ -16,6 +16,7 @@
 #include "PlayerPed.h"
 #include "Renderer.h"
 #include "Script.h"
+#include "Streaming.h"
 #include "startoptions.h"
 #include "Vehicle.h"
 #include "World.h"
@@ -53,6 +54,16 @@ ToggleBufferPool(void)
 }
 
 static void
+ToggleSplitLoads(void)
+{
+	CFrameStats::LogSession();
+	CStreaming::ms_bSplitTxdLoads = !CStreaming::ms_bSplitTxdLoads;
+	CFrameStats::Restart();
+	CDevMenu::SettingsChanged();
+	CDevMenu::SetMessage("Split TXD loads %s, the statistics start over", CStreaming::ms_bSplitTxdLoads ? "on" : "off");
+}
+
+static void
 LogStatistics(void)
 {
 	CFrameStats::LogSession();
@@ -82,6 +93,7 @@ static const CDevItem settingsItems[] = {
 	DEV_VALUE("FPS / Frametime Overlay", 0, GetOverlay, ChangeOverlay),
 	DEV_TOGGLE("TXD Profiler", 0, []() -> bool { return CFrameStats::ms_bLoadProfiler; }, ToggleLoadProfiler),
 	DEV_TOGGLE("BO Pool (Texture Uploads)", DEVITEM_IS_SLOW, CFrameStats::IsBufferPoolOn, ToggleBufferPool),
+	DEV_TOGGLE("Split TXD Loads (8 ms / Frame)", 0, []() -> bool { return CStreaming::ms_bSplitTxdLoads; }, ToggleSplitLoads),
 	DEV_INFO("BO Pool Size", []() { return DevText("%zu KB", NxGpuBuffers_GetPoolSize() >> 10); }),
 	DEV_INFO("1% Low", []() { return DevText("%.0f FPS", CFrameStats::GetLowFps()); }),
 	DEV_INFO("Hitches Over 50 ms", []() { return DevText("%u", CFrameStats::GetHitches()); }),

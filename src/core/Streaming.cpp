@@ -37,9 +37,15 @@
 #include "MemoryMgr.h"
 #include "MemoryHeap.h"
 #include "FrameStats.h"
+#ifdef SPLIT_TXD_LOADS
+#include "nx_platform.h"
+#endif
 
 bool CStreaming::ms_disableStreaming;
 bool CStreaming::ms_bLoadingBigModel;
+#ifdef SPLIT_TXD_LOADS
+bool CStreaming::ms_bSplitTxdLoads = true;
+#endif
 int32 CStreaming::ms_numModelsRequested;
 CStreamingInfo CStreaming::ms_aInfoForModel[NUMSTREAMINFO];
 CStreamingInfo CStreaming::ms_startLoadedList;
@@ -586,9 +592,15 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 		}
 
 		PUSH_MEMID(MEMID_STREAM_TEXUTRES);
+#ifdef SPLIT_TXD_LOADS
+		if(ms_bLoadingBigModel || cdsize > 200 || IsLoadTimeLimited()){
+			success = CTxdStore::StartLoadTxd(streamId - STREAM_OFFSET_TXD, stream);
+			if(success && !RwTexDictionaryGtaStreamIsRead())
+#else
 		if(ms_bLoadingBigModel || cdsize > 200){
 			success = CTxdStore::StartLoadTxd(streamId - STREAM_OFFSET_TXD, stream);
 			if(success)
+#endif
 				ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_STARTED;
 		}else
 		        success = CTxdStore::LoadTxd(streamId - STREAM_OFFSET_TXD, stream);
@@ -719,6 +731,17 @@ CStreaming::FinishLoadingLargeFile(int8 *buf, int32 streamId)
 	}
 
 	RwStreamClose(stream, &mem);
+
+#ifdef SPLIT_TXD_LOADS
+	if(success && streamId >= STREAM_OFFSET_TXD && !RwTexDictionaryGtaStreamIsRead()){
+		// out of time, the caller has to come back for the rest
+		UpdateMemoryUsed();
+#ifdef FRAME_STATS
+		CFrameStats::EndLoad("more of txd", CTxdStore::GetTxdName(streamId - STREAM_OFFSET_TXD), true);
+#endif
+		return true;
+	}
+#endif
 
 	ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_LOADED;	// only done if success on PS2
 #ifndef USE_CUSTOM_ALLOCATOR
@@ -1852,17 +1875,38 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 		return false;
 	}
 
+#ifdef SPLIT_TXD_LOADS
+	// A channel stays in CHANNELSTATE_STARTED until all its files are loaded. They are loaded in order, so the models
+	// find their Txd complete. The file that was begun is in slot 0, the ones that still wait are in the others
+	if(ms_channel[ch].state == CHANNELSTATE_STARTED && ms_channel[ch].streamIds[0] != -1){
+		id = ms_channel[ch].streamIds[0];
+		FinishLoadingLargeFile(&ms_pStreamingBuffer[ch][ms_channel[ch].offsets[0]*CDSTREAM_SECTOR_SIZE], id);
+		if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_STARTED)
+			return true;
+		ms_channel[ch].streamIds[0] = -1;
+	}
+	{
+#else
 	if(ms_channel[ch].state == CHANNELSTATE_STARTED){
 		ms_channel[ch].state = CHANNELSTATE_IDLE;
 		FinishLoadingLargeFile(&ms_pStreamingBuffer[ch][ms_channel[ch].offsets[0]*CDSTREAM_SECTOR_SIZE],
 			ms_channel[ch].streamIds[0]);
 		ms_channel[ch].streamIds[0] = -1;
 	}else{
+#endif
 		ms_channel[ch].state = CHANNELSTATE_IDLE;
 		for(i = 0; i < 4; i++){
 			id = ms_channel[ch].streamIds[i];
 			if(id == -1)
 				continue;
+
+#ifdef SPLIT_TXD_LOADS
+			// a file can't wait in slot 0, it would look like one that was begun
+			if(i != 0 && !HasLoadTimeLeft()){
+				ms_channel[ch].state = CHANNELSTATE_STARTED;
+				break;
+			}
+#endif
 
 			cdsize = ms_aInfoForModel[id].GetCdSize();
 			if(id < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(id)->GetModelType() == MITYPE_VEHICLE &&
@@ -1886,6 +1930,9 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 					ms_channel[ch].streamIds[0] = id;
 					if(i != 0)
 						ms_channel[ch].streamIds[i] = -1;
+#ifdef SPLIT_TXD_LOADS
+					break;
+#endif
 				}else
 					ms_channel[ch].streamIds[i] = -1;
 			}
@@ -1939,10 +1986,68 @@ CStreaming::RetryLoadFile(int32 ch)
 	}
 }
 
+#ifdef SPLIT_TXD_LOADS
+// What streams in while the game runs shares this much time in each rendered frame. A texture isn't split, so
+// the last one can go over it. Everything that the game waits for has no limit
+#define LOAD_MS_PER_FRAME 8.0
+
+static bool isLoadTimeLimited;
+static double loadTimeEnd;
+
+bool
+CStreaming::IsLoadTimeLimited(void)
+{
+	return isLoadTimeLimited;
+}
+
+bool
+CStreaming::HasLoadTimeLeft(void)
+{
+	return !isLoadTimeLimited || NxPlatform_GetTime() < loadTimeEnd;
+}
+
+class CLoadTimeLimit
+{
+	static double ms_left;
+	static uint32 ms_frame;
+
+public:
+	CLoadTimeLimit(void)
+	{
+		// several logical frames can go into one rendered frame
+		if(ms_frame != CTimer::GetRenderFrameCounter()){
+			ms_frame = CTimer::GetRenderFrameCounter();
+			ms_left = LOAD_MS_PER_FRAME;
+		}
+		loadTimeEnd = NxPlatform_GetTime() + ms_left;
+		// nobody sees a slow frame while the screen is black, after a load for example
+		isLoadTimeLimited = CStreaming::ms_bSplitTxdLoads && TheCamera.GetScreenFadeStatus() != FADE_2;
+	}
+	~CLoadTimeLimit(void)
+	{
+		ms_left = loadTimeEnd - NxPlatform_GetTime();
+		isLoadTimeLimited = false;
+	}
+};
+
+double CLoadTimeLimit::ms_left;
+uint32 CLoadTimeLimit::ms_frame;
+#endif
+
 void
 CStreaming::LoadRequestedModels(void)
 {
 	static int currentChannel = 0;
+
+#ifdef SPLIT_TXD_LOADS
+	CLoadTimeLimit limit;
+	if(!HasLoadTimeLeft())
+		return;
+
+	// Loading in parts takes more frames, so use what is left of the time for the other channel
+	int numChannels = IsLoadTimeLimited() ? 2 : 1;
+	do{
+#endif
 
 	// We can't read with channel 1 while channel 0 is using its buffer
 	if(ms_bLoadingBigModel)
@@ -1961,6 +2066,9 @@ CStreaming::LoadRequestedModels(void)
 		if(ms_channel[currentChannel].state != CHANNELSTATE_STARTED)
 			currentChannel = 1 - currentChannel;
 	}
+#ifdef SPLIT_TXD_LOADS
+	}while(--numChannels > 0 && ms_channelError == -1 && HasLoadTimeLeft());
+#endif
 }
 
 
@@ -2150,22 +2258,28 @@ CStreaming::LoadAllRequestedModels(bool priority)
 void
 CStreaming::FlushChannels(void)
 {
-	if(ms_channel[1].state == CHANNELSTATE_STARTED)
+#ifdef SPLIT_TXD_LOADS
+#define IF_STARTED while // more than one of the files in a channel can come in parts
+#else
+#define IF_STARTED if
+#endif
+	IF_STARTED(ms_channel[1].state == CHANNELSTATE_STARTED)
 		ProcessLoadingChannel(1);
 
 	if(ms_channel[0].state == CHANNELSTATE_READING){
 		CdStreamSync(0);
 		ProcessLoadingChannel(0);
 	}
-	if(ms_channel[0].state == CHANNELSTATE_STARTED)
+	IF_STARTED(ms_channel[0].state == CHANNELSTATE_STARTED)
 		ProcessLoadingChannel(0);
 
 	if(ms_channel[1].state == CHANNELSTATE_READING){
 		CdStreamSync(1);
 		ProcessLoadingChannel(1);
 	}
-	if(ms_channel[1].state == CHANNELSTATE_STARTED)
+	IF_STARTED(ms_channel[1].state == CHANNELSTATE_STARTED)
 		ProcessLoadingChannel(1);
+#undef IF_STARTED
 }
 
 void
