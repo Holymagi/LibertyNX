@@ -32,6 +32,13 @@ FontCharacter(char c)
 	return (c < ' ' ? ' ' : c) - ' ';
 }
 
+// The game leaves a wide gap after these two, and the tools use them between words and numbers
+static float
+CharacterAdvance(char c)
+{
+	return CFont::GetCharacterSize(FontCharacter(c)) * (c == '/' || c == '+' ? 0.6f : 1.0f);
+}
+
 void
 DevDraw::Rect(float x, float y, float width, float height, const CRGBA &colour)
 {
@@ -45,7 +52,7 @@ DevDraw::TextWidth(float height, int16 style, const char *text)
 	SetFont(height, style);
 	float width = 0.0f;
 	for (; *text; text++)
-		width += CFont::GetCharacterSize(FontCharacter(*text));
+		width += CharacterAdvance(*text);
 	return width / Scale();
 }
 
@@ -65,9 +72,8 @@ DevDraw::Text(float x, float y, float height, int16 style, const CRGBA &colour, 
 	CFont::SetDropColor(CRGBA(0, 0, 0, colour.a));
 	CFont::SetDropShadowPosition(1);
 	for (; *text; text++) {
-		wchar c = FontCharacter(*text);
-		CFont::PrintChar(screenX, screenY, c);
-		screenX += CFont::GetCharacterSize(c);
+		CFont::PrintChar(screenX, screenY, FontCharacter(*text));
+		screenX += CharacterAdvance(*text);
 	}
 	return width;
 }

@@ -162,3 +162,20 @@ NxPlatform_SetRumble(float amplitude)
 		if (usable[i] && (amplitude == 0.0f || (hidGetNpadStyleSet(pads[i].id) & pads[i].style)))
 			hidSendVibrationValues(motors[i], values, MOTORS_PER_PAD);
 }
+
+bool
+NxPlatform_AskText(const char *title, const char *example, char *text, size_t textSize)
+{
+	SwkbdConfig keyboard;
+	text[0] = '\0';
+	if (R_FAILED(swkbdCreate(&keyboard, 0)))
+		return false;
+
+	swkbdConfigMakePresetDefault(&keyboard);
+	swkbdConfigSetHeaderText(&keyboard, title);
+	swkbdConfigSetGuideText(&keyboard, example);
+	swkbdConfigSetStringLenMax(&keyboard, textSize - 1);
+	Result result = swkbdShow(&keyboard, text, textSize);
+	swkbdClose(&keyboard);
+	return R_SUCCEEDED(result) && text[0] != '\0';
+}

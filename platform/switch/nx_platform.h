@@ -48,6 +48,9 @@ void NxPlatform_UnlockExit(void);
 // Sets how strong the pads of the first player shake, from 0 to 1, until the next call
 void NxPlatform_SetRumble(float amplitude);
 
+// Opens the keyboard of the system and waits until it closes. false when nothing was entered
+bool NxPlatform_AskText(const char *title, const char *example, char *text, size_t textSize);
+
 #ifdef __cplusplus
 }
 #endif

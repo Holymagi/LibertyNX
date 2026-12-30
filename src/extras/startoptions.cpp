@@ -160,7 +160,7 @@ TypeCheats(void)
 	cheats[0] = '\0';
 }
 
-static void
+void
 PutPlayerInCar(CVehicle *vehicle)
 {
 	CPlayerPed *player = FindPlayerPed();
