@@ -319,8 +319,10 @@ CFrameTotals::Log(const char *name) const
 		"buffers %u new %.0f ms, %u freed %.0f ms, %u reused\n", loads.txds, loads.txdMs, loads.models, loads.modelMs, loads.textures,
 		loads.textureBytes / 1024, loads.textureCreateMs, loads.textureUploadMs, loads.buffersCreated, loads.bufferCreateMs,
 		loads.buffersFreed, loads.bufferFreeMs, loads.buffersReused);
-	debug("[stats]   buffer pool %s, %zu KB; split txd loads %s\n", isBufferPoolOn ? "on" : "off",
-		NxGpuBuffers_GetPoolSize() >> 10, CStreaming::ms_bSplitTxdLoads ? "on" : "off");
+	const NxBufferStats *buffers = NxGpuBuffers_GetStats();
+	debug("[stats]   buffer pool %s, %zu KB; %u gpu buffers in use, %u failed since the start; split txd loads %s\n",
+		isBufferPoolOn ? "on" : "off", NxGpuBuffers_GetPoolSize() >> 10, buffers->created - buffers->freed, buffers->failed,
+		CStreaming::ms_bSplitTxdLoads ? "on" : "off");
 	debug("[stats]   %s, %dx%d, cpu %d MHz, gpu %d MHz, %d C, battery %d%%, memory %zu of %zu MB (-1 is unknown)\n",
 		status.isDocked ? "docked" : "handheld", RsGlobal.width, RsGlobal.height, status.cpuMHz, status.gpuMHz,
 		status.temperature, status.batteryPercent, status.usedMemory >> 20, status.totalMemory >> 20);

@@ -24,6 +24,7 @@
 #include "Frontend.h"
 #include "custompipes.h"
 #include "Debug.h"
+#include "Lines.h"
 
 bool gbShowPedRoadGroups;
 bool gbShowCarRoadGroups;
@@ -706,6 +707,8 @@ CRenderer::RenderCollisionLines(void)
 		   Abs(e->GetPosition().y - ms_vecCameraPosition.y) < 100.0f)
 			CCollision::DrawColModel(e->GetMatrix(), *e->GetColModel());
 	}
+	// DrawColModel turned blending off again, but all its lines are opaque
+	CLines::RenderLines();
 }
 
 // unused

@@ -18,6 +18,7 @@ extern "C" {
 typedef struct {
 	unsigned int created;
 	unsigned int freed;
+	unsigned int failed;	// the system had no room for another buffer
 	unsigned int reused;	// uploads that the pool had a buffer for
 	double createMs;
 	double freeMs;

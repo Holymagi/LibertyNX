@@ -95,6 +95,10 @@ static const CDevItem settingsItems[] = {
 	DEV_TOGGLE("BO Pool (Texture Uploads)", DEVITEM_IS_SLOW, CFrameStats::IsBufferPoolOn, ToggleBufferPool),
 	DEV_TOGGLE("Split TXD Loads (8 ms / Frame)", 0, []() -> bool { return CStreaming::ms_bSplitTxdLoads; }, ToggleSplitLoads),
 	DEV_INFO("BO Pool Size", []() { return DevText("%zu KB", NxGpuBuffers_GetPoolSize() >> 10); }),
+	DEV_INFO("GPU Buffers In Use / Failed", []() {
+		const NxBufferStats *buffers = NxGpuBuffers_GetStats();
+		return DevText("%u / %u", buffers->created - buffers->freed, buffers->failed);
+	}),
 	DEV_INFO("1% Low", []() { return DevText("%.0f FPS", CFrameStats::GetLowFps()); }),
 	DEV_INFO("Hitches Over 50 ms", []() { return DevText("%u", CFrameStats::GetHitches()); }),
 	DEV_ACTION("Write Statistics To The Log", 0, LogStatistics),

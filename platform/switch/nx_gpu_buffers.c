@@ -1,6 +1,7 @@
 #include "nx_gpu_buffers.h"
 
 #include <stddef.h>
+#include <stdio.h>
 #include <nouveau.h>
 
 #include "nx_platform.h"
@@ -22,6 +23,11 @@ _Static_assert(offsetof(CountedBuffer, refCount) == 0x50, "nouveau_bo_ref of thi
 #define NUM_SIZES 9
 #define MAX_BUFFERS 128
 #define MAX_SIZE_BYTES (4 * 1024 * 1024)	// for all the buffers of one size
+
+// The graphics service of the system keeps its records of the buffers in memory that libnx lends it, and turns
+// new buffers down when that is full. With the 8 MB of libnx, a Switch V2 seems to get there at about 5000 of them.
+// Textures stay empty then, and Mesa goes on with a vertex buffer that it doesn't have and writes all over the heap
+uint32_t __nx_nv_transfermem_size = 16 * 1024 * 1024;
 
 typedef struct {
 	struct nouveau_bo *buffers[MAX_BUFFERS];
@@ -51,8 +57,17 @@ CreateBuffer(struct nouveau_device *device, uint32_t flags, uint32_t align, uint
 {
 	double start = NxPlatform_GetTime();
 	int result = __real_nouveau_bo_new(device, flags, align, size, config, buffer);
+	if (result != 0 && poolSize != 0) {
+		// the buffers that wait in the pool count too
+		NxGpuBuffers_EmptyPool();
+		result = __real_nouveau_bo_new(device, flags, align, size, config, buffer);
+	}
 	stats.createMs += NxPlatform_GetTime() - start;
-	stats.created++;
+	if (result == 0)
+		stats.created++;
+	else if (stats.failed++ == 0)
+		printf("No new GPU buffer of %llu KB beside %u others (0x%x)\n", (unsigned long long)(size >> 10),
+			stats.created - stats.freed, (unsigned)-result);
 	return result;
 }
 

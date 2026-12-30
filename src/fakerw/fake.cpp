@@ -441,7 +441,7 @@ RwBool RwIm3DRenderLine(RwInt32 vert1, RwInt32 vert2) {
 }
 RwBool RwIm3DRenderTriangle(RwInt32 vert1, RwInt32 vert2, RwInt32 vert3);
 RwBool RwIm3DRenderIndexedPrimitive(RwPrimitiveType primType, RwImVertexIndex *indices, RwInt32 numIndices) { im3d::RenderIndexedPrimitive((PrimitiveType)primType, indices, numIndices); return true; }
-RwBool RwIm3DRenderPrimitive(RwPrimitiveType primType);
+RwBool RwIm3DRenderPrimitive(RwPrimitiveType primType) { im3d::RenderPrimitive((PrimitiveType)primType); return true; }
 
 
 

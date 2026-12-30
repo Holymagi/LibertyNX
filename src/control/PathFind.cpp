@@ -1827,4 +1827,6 @@ CPathFind::DisplayPathData(void)
 				col, col);
 		}
 	}
+
+	CLines::RenderLines();
 }

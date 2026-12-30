@@ -166,5 +166,6 @@ CDebug::DrawLines(void)
 		Line *l = &ms_aLines[i];
 		CLines::RenderLineWithClipping(l->p1.x, l->p1.y, l->p1.z, l->p2.x, l->p2.y, l->p2.z, l->c1, l->c2);
 	}
+	CLines::RenderLines();
 	ms_nLines = 0;
 }
