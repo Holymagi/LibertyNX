@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="res/images/logo_1024.png" alt="Logo" width="200">
-</p>
-
 <h1 align="center">hez-gta-re3</h1>
 <p align="center">A fork of re3 and reVC, the reversed source code of <a href="https://store.rockstargames.com/game/buy-grand-theft-auto-the-trilogy">GTA III</a> and <a href="https://store.rockstargames.com/game/buy-grand-theft-auto-the-trilogy">Vice City</a>.<br>
 Smooth at any framerate, and still plays just like the original.</p>
@@ -37,12 +33,6 @@ A stable, reliable and bug-free way to play [GTA III](https://store.rockstargame
 * Much of what SilentPatch, SkyGFX, GInput and the widescreen fix add are built in
 
 And much more.
-
-<p align="center">
-  <a href="res/images/demo1.png"><img src="res/images/demo1.png" alt="Screenshot" width="32%"></a>
-  <a href="res/images/demo2.png"><img src="res/images/demo2.png" alt="Screenshot" width="32%"></a>
-  <a href="res/images/demo3.png"><img src="res/images/demo3.png" alt="Screenshot" width="32%"></a>
-</p>
 
 ## Install
 
