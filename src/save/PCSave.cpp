@@ -81,7 +81,8 @@ C_PcSave::SaveSlot(int32 slot)
 	MakeValidSaveName(slot);
 	nErrorCode = SAVESTATUS_SUCCESSFUL;
 #ifdef DEV_MENU
-	if (!CSaveGuard::CanSave()) {
+	// the save for a mission retry isn't one of the player's, and saving stays locked after it loads
+	if (slot < SLOT_COUNT && !CSaveGuard::CanSave()) {
 		nErrorCode = SAVESTATUS_ERR_SAVE_CREATE;
 		return false;
 	}

@@ -404,6 +404,10 @@ bool CGame::Initialise(const char* datFile)
 	// TODO: upload VU0 collision code here
 #endif
 
+#ifdef DEV_MENU
+	CDevMenu::GameRestarted(false);
+#endif
+
 #if GTA_VERSION > GTA3_PS2_160
 	ResetLoadingScreenBar();
 	strcpy(aDatFile, datFile);
@@ -866,7 +870,11 @@ void CGame::ShutDownForRestart(void)
 void CGame::InitialiseWhenRestarting(void)
 {
 #ifdef DEV_MENU
-	CDevMenu::GameRestarted();
+#ifdef MISSION_REPLAY
+	CDevMenu::GameRestarted(IsLoadingMissionRetry());
+#else
+	CDevMenu::GameRestarted(false);
+#endif
 #endif
 	CRect rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 	CRGBA color(255, 255, 255, 255);
@@ -997,6 +1005,9 @@ void CGame::InitialiseWhenRestarting(void)
 				HandleExit();
 				FrontEndMenuManager.MessageScreen("FED_LFL"); // Loading save game has failed. The game will restart now. 
 			}
+#ifdef DEV_MENU
+			CSaveGuard::Unlock(); // a new game starts, also after a mission retry
+#endif
 			
 			ShutDownForRestart();
 			CTimer::Stop();

@@ -53,6 +53,7 @@ const char TopLineEmptyFile[] = "THIS FILE IS NOT VALID YET";
 extern int8 IsQuickSave; // originally int
 
 bool SaveGameForPause(int);
+bool IsLoadingMissionRetry(void);
 
 enum {
 	SAVE_TYPE_NORMAL,
