@@ -1,6 +1,10 @@
 <div align="center">
 
-<h1>LibertyNX (Project Portland)</h1>
+<p align="center">
+  <img src="https://files.catbox.moe/rqwrl7.png" alt="LibertyNX" width="400">
+</p>
+
+<h3>Project Portland</h3>
 
 <p>
   <b>Native Nintendo Switch (HorizonOS / ARM64) Port of Grand Theft Auto III (PC Classic)</b><br>
