@@ -414,6 +414,9 @@ GTA3sf*.b
 *.obb
 mss32.*
 
+# Pictures for the NRO icon. They belong to Rockstar Games, so they stay local
+/asset/
+
 # Local context notes
 /01_LibertyNX_Project_Context.md
 /02_Gemini_BackupChat_LibertyNX.md

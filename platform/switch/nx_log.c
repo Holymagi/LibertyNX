@@ -297,9 +297,9 @@ ReportAddress(const char *name, u64 address)
 {
 	u64 elfAddress;
 	if (ToElfAddress(address, &elfAddress))
-		Report("[CRASH] %s = re3+0x%llx\n", name, (unsigned long long)elfAddress);
+		Report("[CRASH] %s = LibertyNX+0x%llx\n", name, (unsigned long long)elfAddress);
 	else
-		Report("[CRASH] %s = 0x%llx, not in re3.nro\n", name, (unsigned long long)address);
+		Report("[CRASH] %s = 0x%llx, not in LibertyNX.nro\n", name, (unsigned long long)address);
 }
 
 // A return address less 4 is its call
@@ -307,7 +307,7 @@ static void
 ReportBacktrace(u64 pc, u64 lr, u64 fp)
 {
 	u64 address;
-	Report("[CRASH] aarch64-none-elf-addr2line -Cfipe re3.elf");
+	Report("[CRASH] aarch64-none-elf-addr2line -Cfipe LibertyNX.elf");
 	if (ToElfAddress(pc, &address))
 		Report(" 0x%llx", (unsigned long long)address);
 	if (ToElfAddress(lr, &address))

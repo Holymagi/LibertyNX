@@ -46,7 +46,7 @@ LibertyNX brings a modern, clean-rebuilt **`re3`** Nintendo Switch port compatib
 - **Safe Atomic Save Data:** Hardened PC-compatible save handling (`GTA3sf1.b`–`GTA3sf8.b` & `re3.ini`) with temporary write, `fsync()`, `.bak` backup, 64-bit struct verification, and exit/sleep I/O guards.
 - **Native Switch Controls & HD Rumble:** Isolated C11 `libnx` platform layer (`platform/switch/`) with Joy-Con / Pro Controller support and anti-stuck HD Rumble safeguards.
 - **Display & Performance Options (Planned):** Native 720p Handheld / 1080p Docked scaling, vanilla `Display Setup` **`VSYNC`** toggle (`ON` by default), and experimental **SGSR v1 / FSR 1.0 / AMD CAS** upscalers with beginner-friendly mode presets (`Quality` / `Balanced` / `Perf` / `Ultra`).
-- **Diagnostics & OTA Ready:** Arcade-style Boot Check, non-blocking logger, crash handler (`re3.elf.symbols.txt`), and planned **[GantonLauncher](https://github.com/Holymagi/GantonLauncher)** integration.
+- **Diagnostics & OTA Ready:** Arcade-style Boot Check, non-blocking logger, crash handler (`LibertyNX.elf.symbols.txt`), and planned **[GantonLauncher](https://github.com/Holymagi/GantonLauncher)** integration.
 
 ---
 
@@ -54,7 +54,7 @@ LibertyNX brings a modern, clean-rebuilt **`re3`** Nintendo Switch port compatib
 
 ```text
 sdmc:/switch/LibertyNX/
-├── re3.nro            # LibertyNX homebrew binary (TBD)
+├── LibertyNX.nro      # LibertyNX homebrew binary
 ├── re3.ini            # Auto-generated configuration
 ├── anim/              # [Required] From GTA III PC Classic
 ├── audio/             # [Required] From GTA III PC Classic
