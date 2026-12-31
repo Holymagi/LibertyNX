@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.14)
 
-set(EXECUTABLE re3)
+set(EXECUTABLE LibertyNX)
 set(PROJECT RE3)
 
 project(${EXECUTABLE} C CXX)
-set(${PROJECT}_AUTHOR "${PROJECT} Team")
+set(${PROJECT}_AUTHOR "Holymagi")
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 
 include(GetGitRevisionDescription)

@@ -92,8 +92,8 @@ public:
 	// does what was selected, at a point where that is safe. Once per logical frame, or per frame in the main menu
 	static void Process(void);
 	static void Draw(void);
-	// when a new game starts or a save loads
-	static void GameRestarted(void);
+	// when a new game starts or a save loads. Saving stays locked if that is the save of a mission retry
+	static void GameRestarted(bool isMissionRetry);
 
 	static bool IsOpen(void);
 	static void Close(void);
@@ -117,7 +117,8 @@ public:
 	static void SettingsChanged(void);
 };
 
-// Saving stays locked after a cheat until a game starts or loads, so that no cheat ends up in a save
+// Saving stays locked after a cheat until a game starts or loads, so that no cheat ends up in a save.
+// A mission retry has its own save, which is made and loaded while saving is locked and can contain cheats
 class CSaveGuard
 {
 public:

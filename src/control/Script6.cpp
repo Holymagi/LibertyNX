@@ -301,6 +301,8 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 		missionRetryScriptIndex = ScriptParams[0];
 		if (missionRetryScriptIndex == 19)
 			CStats::LastMissionPassedName[0] = '\0';
+		CanRetryThisMission = IsMissionRetrySaveReady;
+		IsMissionRetrySaveReady = false;
 #endif
 		CTimer::Suspend();
 		int offset = CTheScripts::MultiScriptArray[ScriptParams[0]];

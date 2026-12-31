@@ -327,6 +327,10 @@ GenericLoad()
 		WaitForMissionActivate = CTimer::GetTimeInMilliseconds() + 2000;
 #endif
 	ReadDataFromBlock("Loading Scripts \n", CTheScripts::LoadAllScripts);
+#ifdef MISSION_REPLAY
+	// the mission starts again without saving first. Loading the scripts has reset this
+	IsMissionRetrySaveReady = FrontEndMenuManager.m_nCurrSaveSlot == PAUSE_SAVE_SLOT && qs == 3;
+#endif
 
 	// Load the rest
 	LoadSaveDataBlock();
@@ -1155,6 +1159,11 @@ fail:;
 void DisplaySaveResult(int unk, char* name)
 {}
 
+bool IsLoadingMissionRetry(void)
+{
+	return FrontEndMenuManager.m_bWantToLoad && FrontEndMenuManager.m_nCurrSaveSlot == PAUSE_SAVE_SLOT;
+}
+
 bool SaveGameForPause(int type)
 {
 	if (AllowMissionReplay != MISSION_RETRY_STAGE_NORMAL)
@@ -1169,6 +1178,7 @@ bool SaveGameForPause(int type)
 	IsQuickSave = type;
 	MissionStartTime = 0;
 	int res = PcSaveHelper.SaveSlot(PAUSE_SAVE_SLOT);
+	IsMissionRetrySaveReady = !!res;
 	PcSaveHelper.PopulateSlotInfo();
 	IsQuickSave = 0;
 	DisplaySaveResult(res, CStats::LastMissionPassedName);

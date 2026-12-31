@@ -109,6 +109,8 @@ float oldTargetX;
 float oldTargetY;
 int missionRetryScriptIndex;
 bool doingMissionRetry;
+bool IsMissionRetrySaveReady;	// saved or loaded, for the next mission that starts
+bool CanRetryThisMission;	// the retry save belongs to the mission that started last
 
 #endif
 
@@ -522,6 +524,9 @@ void CTheScripts::Init()
 		ScriptsArray[i].AddScriptToList(&pIdleScripts);
 	}
 	MissionCleanUp.Init();
+#ifdef MISSION_REPLAY
+	IsMissionRetrySaveReady = CanRetryThisMission = false;
+#endif
 	UpsideDownCars.Init();
 	StuckCars.Init();
 #ifdef USE_DEBUG_SCRIPT_LOADER
@@ -2980,6 +2985,8 @@ bool CRunningScript::CanAllowMissionReplay()
 	if (AllowMissionReplay != MISSION_RETRY_STAGE_NORMAL)
 		return false;
 	if (CStats::LastMissionPassedName[0] == '\0')
+		return false;
+	if (!CanRetryThisMission)
 		return false;
 	for (int i = 0; i < ARRAY_SIZE(nonMissionScripts); i++) {
 		if (strcmp(m_abScriptName, nonMissionScripts[i]) == 0)

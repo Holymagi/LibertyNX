@@ -153,6 +153,9 @@ CAutomobile::CAutomobile(int32 id, uint8 CreatedBy)
 		m_aWheelRotation[i] = 0.0f;
 		m_aWheelSpeed[i] = 0.0f;
 		m_aWheelState[i] = WHEEL_STATE_NORMAL;
+		m_aWheelColPoints[i].point = CVector(0.0f, 0.0f, 0.0f);
+		m_aWheelColPoints[i].normal = CVector(0.0f, 0.0f, 1.0f);
+		m_aWheelColPoints[i].Set(0.0f, SURFACE_DEFAULT, 0, SURFACE_DEFAULT, 0);
 		m_aWheelSkidmarkMuddy[i] = false;
 		m_aWheelSkidmarkBloody[i] = false;
 	}
@@ -755,7 +758,9 @@ CAutomobile::ProcessControl(void)
 		}
 
 		static float fThrust;
-		static tWheelState WheelState[4];
+		// This was static, so a wheel in the air got the state that wheel had on the last car processed.
+		// Its contact point was never set then, and particles at that point crashed the game
+		tWheelState WheelState[4] = { WHEEL_STATE_NORMAL, WHEEL_STATE_NORMAL, WHEEL_STATE_NORMAL, WHEEL_STATE_NORMAL };
 
 		// Process front wheels on ground
 

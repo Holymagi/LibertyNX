@@ -1420,6 +1420,7 @@ CTheScripts::SwitchToMission(int32 mission)
 	missionRetryScriptIndex = mission;
 	if (missionRetryScriptIndex == 19)
 		CStats::LastMissionPassedName[0] = '\0';
+	CanRetryThisMission = IsMissionRetrySaveReady = false; // nothing was saved for it
 #endif
 	CTimer::Suspend();
 	int offset = CTheScripts::MultiScriptArray[mission];

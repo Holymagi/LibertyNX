@@ -14,14 +14,34 @@ function(re3_platform_target TARGET)
     get_target_property(TARGET_TYPE "${TARGET}" TYPE)
     if(TARGET_TYPE STREQUAL "EXECUTABLE")
         nx_generate_nacp(${TARGET}.nacp
-            NAME "${TARGET}"
+            NAME "LibertyNX - GTA III"
             AUTHOR "${${PROJECT}_AUTHOR}"
-            VERSION "1.0.0-${GIT_SHA1}"
+            VERSION "0.1.0-${GIT_SHA1}"
         )
+
+        # The icon is made from a picture that stays out of the repository.
+        # Without it, or without PowerShell to scale it, the NRO gets the default icon of libnx.
+        set(ICON_SOURCE "${PROJECT_SOURCE_DIR}/asset/gta3.jpg")
+        set(ICON_ARGS)
+        find_program(POWERSHELL_EXE NAMES powershell pwsh)
+        if(EXISTS "${ICON_SOURCE}" AND POWERSHELL_EXE)
+            set(ICON "${CMAKE_CURRENT_BINARY_DIR}/${TARGET}_icon.jpg")
+            set(ICON_SCRIPT "${PROJECT_SOURCE_DIR}/cmake/nx/MakeIcon.ps1")
+            add_custom_command(
+                OUTPUT "${ICON}"
+                COMMAND "${POWERSHELL_EXE}" -NoProfile -ExecutionPolicy Bypass -File "${ICON_SCRIPT}" "${ICON_SOURCE}" "${ICON}"
+                DEPENDS "${ICON_SOURCE}" "${ICON_SCRIPT}"
+                VERBATIM
+            )
+            set(ICON_ARGS ICON "${ICON}")
+            message(STATUS "NRO icon: ${ICON_SOURCE}")
+        else()
+            message(STATUS "NRO icon: default of libnx")
+        endif()
 
         nx_create_nro(${TARGET}
             NACP ${TARGET}.nacp
-            ICON "${PROJECT_SOURCE_DIR}/res/images/logo_256.jpg"
+            ${ICON_ARGS}
         )
 
         # crash addresses are looked up in this list

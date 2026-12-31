@@ -403,7 +403,7 @@ CDevMenu::Process(void)
 }
 
 void
-CDevMenu::GameRestarted(void)
+CDevMenu::GameRestarted(bool isMissionRetry)
 {
 	Close();
 	CFreeCam::TurnOff();
@@ -415,7 +415,10 @@ CDevMenu::GameRestarted(void)
 			if (item.type == DEVITEM_TOGGLE && item.flags & DEVITEM_IS_CHEAT && isForGood && item.isOn())
 				item.select();
 		}
-	CSaveGuard::Unlock();
+	if (!isMissionRetry)
+		CSaveGuard::Unlock();
+	else if (CSaveGuard::IsLocked())
+		debug("[devmenu] Saving stays locked after the mission retry\n");
 }
 
 /*
